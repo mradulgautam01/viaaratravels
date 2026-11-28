@@ -2320,7 +2320,7 @@ function openTripEdit(id){
     ? (Array.isArray(t.destinations) && t.destinations.length
         ? t.destinations
         : String(t.subLocation || t.location || '')
-            .split(/\s*(?:·|Â·|Ã‚Â·)\s*/)
+            .split(/\s*(?:,|·|Â·|Ã‚Â·)\s*/)
             .map(d => d.trim())
             .filter(Boolean))
     : [];
