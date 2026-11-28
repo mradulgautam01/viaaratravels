@@ -669,6 +669,24 @@
     // 'Manali': '/media/places/manali.jpg',
   };
 
+  function getHeroDestination(trip) {
+    // Prefer the first explicitly saved destination.
+    if (Array.isArray(trip.destinations) && trip.destinations.length) {
+      const first = String(trip.destinations[0] || '').trim();
+      if (first) return first;
+    }
+
+    // Older records store the full destination list in subLocation.
+    const fullList = String(trip.subLocation || '').trim();
+    if (fullList) {
+      const first = fullList.split(/\s*(?:·|Â·|Ã‚Â·)\s*/)[0].trim();
+      if (first) return first;
+    }
+
+    // Final fallback for legacy records.
+    return String(trip.location || '').split(/\s*(?:·|Â·|Ã‚Â·)\s*/)[0].trim();
+  }
+
   function selectPlace(place, el){
     tripFilters.place = place;
     document.querySelectorAll('.place-item').forEach(b => {
@@ -684,7 +702,7 @@
     const trips = (typeof _tripsArray !== 'undefined' && _tripsArray) ? _tripsArray : [];
     const counts = new Map();
     trips.forEach(t => {
-      const name = String(t.location || '').trim();
+      const name = getHeroDestination(t);
       if(!name) return;
       counts.set(name, (counts.get(name) || 0) + 1);
     });
@@ -1184,7 +1202,7 @@ function renderAdminTrips(){
     return `
     <div class="trip-card"
          data-type="${escapeTripText(t.scope || '')}"
-         data-place="${escapeTripText(t.location || '')}"
+         data-place="${escapeTripText(getHeroDestination(t))}"
          data-name="${escapeTripText(String(t.title || '').toLowerCase())}"
          onclick="openTripModal(${tripId})">
 

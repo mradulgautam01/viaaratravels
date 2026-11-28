@@ -54,6 +54,52 @@ test('destination separators are saved cleanly and old mojibake is normalized', 
   }
 });
 
+test('hero destination uses only the first destination for filtering', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'upcoming-trips.html'), 'utf8');
+
+  const start = html.indexOf('function getHeroDestination(trip)');
+  const end = html.indexOf('function selectPlace(', start);
+
+  assert.ok(start >= 0 && end > start, 'hero destination helper should exist');
+
+  const context = vm.createContext({});
+  vm.runInContext(html.slice(start, end), context);
+
+  assert.equal(
+    context.getHeroDestination({
+      location: 'Manali',
+      subLocation: 'Manali · Kasol · Tosh'
+    }),
+    'Manali'
+  );
+
+  assert.equal(
+    context.getHeroDestination({
+      location: 'Manali',
+      destinations: ['Manali', 'Kasol', 'Tosh']
+    }),
+    'Manali'
+  );
+
+  assert.equal(
+    context.getHeroDestination({
+      location: 'Manali · Kasol · Tosh'
+    }),
+    'Manali'
+  );
+
+  assert.equal(
+    context.getHeroDestination({
+      location: 'Kasol',
+      subLocation: 'Kasol · Tosh'
+    }),
+    'Kasol'
+  );
+
+  assert.match(html, /const name = getHeroDestination\(t\)/);
+  assert.match(html, /data-place="\$\{escapeTripText\(getHeroDestination\(t\)\)\}"/);
+});
+
 test('homepage testimonials use only API reviews and never fall back to defaults', async () => {
   const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
 

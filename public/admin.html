@@ -2315,8 +2315,17 @@ function openTripEdit(id){
   // Duration parse
   const dur=t?t.duration:''; const dm=dur.match(/(\d+)\s*[Dd]/); const nm=dur.match(/(\d+)\s*[Nn]/);
   document.getElementById('etDays').value=dm?dm[1]:''; document.getElementById('etNights').value=nm?nm[1]:'';
-  // Tags (destinations)
-  initTagInput('etDestTags','etDestNote',t?[t.location]:[],5,'destination','destinations');
+  // Tags (destinations): restore the full list in its original order.
+  const savedDestinations = t
+    ? (Array.isArray(t.destinations) && t.destinations.length
+        ? t.destinations
+        : String(t.subLocation || t.location || '')
+            .split(/\s*(?:·|Â·|Ã‚Â·)\s*/)
+            .map(d => d.trim())
+            .filter(Boolean))
+    : [];
+
+  initTagInput('etDestTags','etDestNote',savedDestinations,5,'destination','destinations');
   initCityTagInput('etCityTags','etCityNote',t?(t.departureCities||[]):[],3);
   // Step 2 - itinerary
   etRenderItinList(t?t.itinerary:[]);
