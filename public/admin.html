@@ -166,6 +166,26 @@ html,body{height:100%;font-family:"DM Sans",sans-serif;font-size:14px;color:var(
 .sort-btn{display:flex;align-items:center;gap:0.35rem;font-size:0.8125rem;color:var(--text-m);cursor:pointer;padding:0.35rem 0.625rem;border-radius:6px;border:1.5px solid var(--border);background:#fff;}
 .sort-btn:hover{border-color:#bbb;color:var(--text);}
 .table-wrap{background:var(--card);border:1px solid var(--border);border-radius:11px;overflow-x:auto;}
+/* Keep Trips Inventory actions accessible during horizontal scrolling */
+.trips-table-wrap table thead th:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 12;
+  background: #fafafa;
+  box-shadow: -5px 0 8px -5px rgba(0,0,0,0.18);
+}
+
+.trips-table-wrap table tbody td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 5;
+  background: var(--card);
+  box-shadow: -5px 0 8px -5px rgba(0,0,0,0.12);
+}
+
+.trips-table-wrap table tbody tr:hover td:last-child {
+  background: #fafff8;
+}
 table{width:100%;border-collapse:collapse;min-width:960px;}
 thead th{background:#fafafa;padding:0.6rem 1rem;text-align:left;font-size:0.65rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-m);border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0;z-index:10;}
 thead th:first-child{padding-left:1.125rem;}
@@ -762,7 +782,7 @@ td:first-child{padding-left:1.125rem;}
               </div>
             </div>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap trips-table-wrap">
             <table>
               <thead><tr><th style="width:36px;"></th><th style="width:52px;text-align:center;">Published</th><th style="width:52px;text-align:center;">Special</th><th style="width:56px;">Image</th><th>Trip Title</th><th style="width:110px;">Trip ID</th><th>Price</th><th>Next start</th><th>Duration</th><th>Performance</th><th>Status</th><th style="width:40px;"></th></tr></thead>
               <tbody id="tripsTable"></tbody>
