@@ -679,12 +679,12 @@
     // Older records store the full destination list in subLocation.
     const fullList = String(trip.subLocation || '').trim();
     if (fullList) {
-      const first = fullList.split(/\s*(?:·|Â·|Ã‚Â·)\s*/)[0].trim();
+      const first = fullList.split(/\s*(?:,|·|Â·|Ã‚Â·)\s*/)[0].trim();
       if (first) return first;
     }
 
     // Final fallback for legacy records.
-    return String(trip.location || '').split(/\s*(?:·|Â·|Ã‚Â·)\s*/)[0].trim();
+    return String(trip.location || '').split(/\s*(?:,|·|Â·|Ã‚Â·)\s*/)[0].trim();
   }
 
   function selectPlace(place, el){
