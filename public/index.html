@@ -1413,133 +1413,6 @@ async function loadPublicTrips(){
   }
 }
 
-const TRIPS_DEFAULT = {
-  meghalaya:{
-    title:"Meghalaya: Living Roots & Crystal Waters",
-    location:"Meghalaya",duration:"6D / 5N",nextDate:"28 Oct",price:"₹31,499",
-    images:[
-      "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&w=900&q=80"
-    ],
-    itinerary:[
-      {day:1,activities:["Fly to Guwahati, transfer to Shillong","Check-in, evening walk at Police Bazar","Welcome dinner with the group"]},
-      {day:2,activities:["Drive to Cherapunjee (Sohra)","Visit Nohkalikai Falls — India’s tallest plunge waterfall","Explore Seven Sisters Falls","Evening rain-walk if season permits"]},
-      {day:3,activities:["Hike to Mawsmai cave system","Double-decker living root bridge trek (Nongriat village)","Swimming at natural rock pools","Back to Shillong for overnight stay"]},
-      {day:4,activities:["Early morning drive to Dawki","Boat ride on Umngot river — clearest water in India","Drive along Bangladesh border","Sunset at Shnongpdeng"]},
-      {day:5,activities:["Explore Mawlynnong — Asia’s cleanest village","Drive back to Guwahati","Group dinner & farewell evening"]},
-      {day:6,activities:["Morning flight back home","Arrive with beautiful memories"]}
-    ],
-    included:["AC transportation throughout","Accommodation (sharing basis)","Breakfast & Dinner daily","All sightseeing as mentioned","Boat ride at Dawki","Trek guide for root bridge","Experienced Trip Captain","Toll & parking charges"],
-    tags:["🌿 nature","🚶 trekking","📸 photography","🌊 waterfalls","☁️ offbeat","🤝 group"],
-    dates:["Thu, 28 Oct","Thu, 04 Nov","Thu, 11 Nov","Thu, 25 Nov","Thu, 02 Dec","Thu, 16 Dec","Thu, 23 Dec"]
-  },
-  goa:{
-    title:"Goa – Gokarna: Coast to Coast",
-    location:"Goa & Gokarna",duration:"6D / 5N",nextDate:"28 Oct",price:"₹36,999",
-    images:[
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&w=900&q=80"
-    ],
-    itinerary:[
-      {day:1,activities:["Fly to Goa, check-in near Calangute","Sundowner yacht cruise along Goa coast","Group dinner at a beachside shack"]},
-      {day:2,activities:["Morning kayak session at Chapora river","Explore old Goa churches & heritage","Evening at Anjuna flea market","Nightlife experience (optional)"]},
-      {day:3,activities:["Drive to Gokarna (4 hrs)","Check-in at beach resort","Five-beach trek: Gokarna → Om → Half Moon → Paradise → Kudle"]},
-      {day:4,activities:["Sunrise yoga on Om Beach","Mahabaleshwar temple visit","Stand-up paddleboarding","Bonfire evening on the beach"]},
-      {day:5,activities:["Waterfalls detour: Yana Caves","Lunch at local toddy shop","Drive back to Goa airport"]},
-      {day:6,activities:["Morning flight back home","Arrive refreshed and salt-kissed"]}
-    ],
-    included:["AC transportation","Accommodation (sharing)","Daily breakfast & dinner","Yacht sunset cruise","Kayaking session","Beach trek with guide","Trip captain throughout","Gokarna resort stay"],
-    tags:["🌊 beach","⚓ yacht","🏄 surfing","🌄 sunset","🎉 social","🚶 trek"],
-    dates:["Thu, 28 Oct","Thu, 11 Nov","Thu, 25 Nov","Thu, 09 Dec","Thu, 23 Dec","Thu, 06 Jan","Thu, 20 Jan"]
-  },
-  udaipur:{
-    title:"Udaipur: The City of Lakes",
-    location:"Udaipur, Rajasthan",duration:"3D / 2N",nextDate:"30 Oct",price:"₹20,499",
-    images:[
-      "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1477587458883-47145ed31736?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1566438480900-0609be27a4be?auto=format&w=900&q=80"
-    ],
-    itinerary:[
-      {day:1,activities:["Train / AC bus to Udaipur","Check-in at heritage-style property near Pichola","Evening boat ride on Lake Pichola","Dinner with view of City Palace lights"]},
-      {day:2,activities:["Morning visit to City Palace museum","Jagdish Temple darshan","Vintage car museum (optional)","Bahubali Hills sunset point","Rooftop dinner in old city"]},
-      {day:3,activities:["Saheliyon ki Bari gardens","Fateh Sagar Lake morning walk","Local market shopping","Afternoon departure"]}
-    ],
-    included:["AC transportation","Accommodation (sharing)","Breakfast both mornings","Lake Pichola boat ride","City Palace entry","Sightseeing as mentioned","Trip Captain","Toll & parking charges"],
-    tags:["🏰 heritage","🛶 lake","👑 royal","🎨 art","☀️ weekend","✌️ relaxed"],
-    dates:["Thu, 30 Oct","Thu, 06 Nov","Thu, 13 Nov","Thu, 20 Nov","Thu, 04 Dec","Thu, 18 Dec","Thu, 01 Jan"]
-  },
-  japan:{
-    title:"Japan: Neon, Temples & Cherry Blossoms",
-    location:"Tokyo · Kyoto · Osaka",duration:"10D / 9N",nextDate:"10 Feb",price:"₹1,64,999",
-    images:[
-      "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1510665654_e001?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?auto=format&w=900&q=80"
-    ],
-    itinerary:[
-      {day:1,activities:["Fly to Tokyo, check-in","Evening: Shinjuku night walk & Ramen dinner"]},
-      {day:2,activities:["Asakusa & Senso-ji temple","Akihabara electronics district","Teamlab Borderless digital art museum"]},
-      {day:3,activities:["Day trip to Nikko or Hakone","Mt. Fuji views (weather permitting)","Onsen experience at a ryokan"]},
-      {day:4,activities:["Bullet train (Shinkansen) to Kyoto","Fushimi Inari Shrine – 10,000 torii gates","Gion district evening walk"]},
-      {day:5,activities:["Arashiyama bamboo grove at dawn","Kinkaku-ji Golden Pavilion","Philosopher’s Path cherry blossom walk"]},
-      {day:6,activities:["Free morning in Kyoto","Afternoon Shinkansen to Osaka","Dotonbori food walk – takoyaki, okonomiyaki"]},
-      {day:7,activities:["Osaka Castle","Kuromon Ichiba market","Day trip to Nara (deer park & temples)"]},
-      {day:8,activities:["Free shopping day – Shinsaibashi","Group farewell dinner at izakaya"]},
-      {day:9,activities:["Travel to Osaka Kansai airport","Overnight flight back"]},
-      {day:10,activities:["Arrive home with a suitcase full of snacks and memories"]}
-    ],
-    included:["International flights (group booking)","All domestic Shinkansen passes","9 nights accommodation","Daily breakfast","Welcome & farewell dinner","All entry tickets","Japan travel SIM card","Experienced Trip Captain","Visa assistance"],
-    tags:["✈️ international","🌸 cherry blossom","🍜 food","🏯 temples","🚅 shinkansen","🎌 culture"],
-    dates:["Wed, 10 Feb","Wed, 24 Feb","Wed, 10 Mar","Wed, 24 Mar","Wed, 07 Apr"]
-  },
-  kerala:{
-    title:"Kerala: Backwaters, Tea & Cliffs",
-    location:"Alleppey · Munnar · Varkala",duration:"6D / 5N",nextDate:"01 Feb",price:"₹31,999",
-    images:[
-      "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&w=900&q=80"
-    ],
-    itinerary:[
-      {day:1,activities:["Fly to Kochi, drive to Alleppey","Houseboat boarding at sunset","Overnight stay on the backwaters"]},
-      {day:2,activities:["Wake up on the water","Village walks along backwater banks","Drive to Munnar (4 hrs) through spice plantations"]},
-      {day:3,activities:["Sunrise at Mattupetty Dam","Tea estate tour & factory visit","Eravikulam National Park (Nilgiri tahr)","Echo Point & Top Station views"]},
-      {day:4,activities:["Drive to Varkala (5 hrs)","Check-in at cliff-side property","Sunset walk along the cliff","Seafood dinner on the beach"]},
-      {day:5,activities:["Morning yoga on the cliff","Beach day at Black Sand Beach","Paragliding or surfing (optional)","Cultural Kathakali performance evening"]},
-      {day:6,activities:["Morning drive to Trivandrum","Afternoon flight back home"]}
-    ],
-    included:["AC transportation","Houseboat overnight stay","4 nights accommodation","Daily breakfast & dinner","Tea estate tour","All sightseeing","Trip captain","Toll & parking"],
-    tags:["🌿 backwaters","🏡 houseboat","☕ tea estates","🏖️ beach","🧘 wellness","🌅 sunset"],
-    dates:["Mon, 01 Feb","Mon, 08 Feb","Mon, 15 Feb","Mon, 01 Mar","Mon, 15 Mar","Mon, 29 Mar"]
-  },
-  bali:{
-    title:"Bali: Rice Terraces, Temples & Surf",
-    location:"Ubud · Seminyak · Nusa Penida",duration:"8D / 7N",nextDate:"05 Mar",price:"₹75,999",
-    images:[
-      "https://images.unsplash.com/photo-1504214208698-ea1916a2195a?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&w=900&q=80",
-      "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&w=900&q=80"
-    ],
-    itinerary:[
-      {day:1,activities:["Fly to Denpasar, transfer to Ubud","Welcome dinner with traditional Kecak dance"]},
-      {day:2,activities:["Tegalalang rice terraces at sunrise","Tirta Empul holy spring temple","Ubud Monkey Forest","Cooking class: Balinese cuisine"]},
-      {day:3,activities:["Mount Batur volcano sunrise trek (4am start)","Soak in natural hot springs","Afternoon to Seminyak"]},
-      {day:4,activities:["Full-day Nusa Penida island trip by speedboat","Kelingking cliff viewpoint","Crystal Bay snorkeling","Angel’s Billabong & Broken Beach"]},
-      {day:5,activities:["Seminyak beach day","Surf lesson for beginners","Sunset at Tanah Lot temple"]},
-      {day:6,activities:["Free day: spa, shopping, or optional activities","Group farewell dinner at beach club"]},
-      {day:7,activities:["Drive to airport","Late night / overnight flight back"]},
-      {day:8,activities:["Arrive home tanned and recharged"]}
-    ],
-    included:["International flights (group)","7 nights accommodation","Daily breakfast","Welcome & farewell dinners","Nusa Penida day trip","Volcano trek","Cooking class","Surfing lesson","Visa on arrival assistance","Trip Captain"],
-    tags:["✈️ international","🌊 surf","🏯 temples","🌾 rice terraces","🤿 snorkeling","🧘 wellness"],
-    dates:["Thu, 05 Mar","Thu, 19 Mar","Thu, 02 Apr","Thu, 16 Apr","Thu, 30 Apr","Thu, 14 May"]
-  }
-};
-
 // In-memory trip store — populated from API on load
 let _tripsArray = [];
 let TRIPS = {};
@@ -1578,7 +1451,7 @@ function trackAnalytics(tripId, type){
 }
 
 function openTripModal(id) {
-  const t = TRIPS[id] || TRIPS_DEFAULT[id];
+  const t = TRIPS[id];
   if(!t) return;
   currentModalTripId = id;
   trackAnalytics(id, 'view');
@@ -1666,9 +1539,14 @@ async function submitInquiry(){
     msgEl.textContent='Please enter your name and phone number.';
     return;
   }
-  const t=TRIPS[currentModalTripId]||TRIPS_DEFAULT[currentModalTripId];
+  const t=TRIPS[currentModalTripId];
+  if(!t){
+    msgEl.style.cssText='display:block;background:#fff3f3;color:#c0675a;font-size:0.85rem;text-align:center;padding:0.5rem;border-radius:var(--r-sm);margin-bottom:0.5rem;';
+    msgEl.textContent='This trip is no longer available. Please select another trip.';
+    return;
+  }
   const payload={
-    name, phone, email:'', trip:t?t.title:'Unknown trip',
+    name, phone, email:'', trip:t.title,
     message:'Requested quote via website'
   };
   if(currentModalTripId!==null&&currentModalTripId!==undefined)payload.tripId=String(currentModalTripId);
@@ -1986,7 +1864,7 @@ let bkSelectedDate='';
 let bkRequestKey='';
 
 function openTripWhatsApp(){
-  const t=TRIPS[currentModalTripId]||TRIPS_DEFAULT[currentModalTripId];
+  const t=TRIPS[currentModalTripId];
   if(!t){window.open('https://wa.me/918595919242','_blank');return;}
   // Grab selected date chip if any
   const selectedChip=document.querySelector('#mDates .date-chip.selected,.date-chip.first');
@@ -2000,7 +1878,7 @@ function openTripWhatsApp(){
 }
 
 function openBooking(){
-  const t=TRIPS[currentModalTripId]||TRIPS_DEFAULT[currentModalTripId];
+  const t=TRIPS[currentModalTripId];
   if(!t)return;
   // Get selected date from modal date chips
   const selectedChip=document.querySelector('#mDates .date-chip.selected,.date-chip.first');

@@ -239,6 +239,87 @@ test('trip prices and metadata handle common input values', () => {
   assert.equal(context.escapeTripText(context.formatTripPrice('<img onerror=1>')), '\u20b9&lt;img onerror=1&gt;');
 });
 
+test('admin trip inventory clears instead of using local data when the API fails', async () => {
+  const html = fs.readFileSync(path.join(publicDir, 'admin.html'), 'utf8');
+  const start = html.indexOf('let _trips=[];');
+  const end = html.indexOf('// Safe localStorage write', start);
+  assert.ok(start >= 0 && end > start);
+  let fails = false;
+  const rendered = [];
+  let bookingRenders = 0;
+  const warnings = [];
+  const context = vm.createContext({
+    fetch: async () => {
+      if (fails) throw new Error('offline');
+      return { status: 200, ok: true, json: async () => [{ id: 'live' }] };
+    },
+    document: { getElementById: () => ({ classList: { contains: () => true } }) },
+    renderTrips: () => rendered.push(context.getTrips().map(trip => trip.id).join(',')),
+    renderBookings: () => { bookingRenders++; },
+    console: { warn: (...args) => warnings.push(args) },
+    localStorage: { getItem() { throw new Error('local trip fallback should not be read'); } }
+  });
+  vm.runInContext(html.slice(start, end), context);
+  await context.loadTripsFromAPI();
+  fails = true;
+  await context.loadTripsFromAPI();
+  assert.deepEqual(rendered, ['live', '']);
+  assert.equal(bookingRenders, 2);
+  assert.match(warnings[0][0], /Trips API unavailable/);
+});
+
+test('homepage trip actions use API trips and handle missing trips', async () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /\bTRIPS_DEFAULT\b/);
+  const section = (start, end) => {
+    const from = html.indexOf(start);
+    const to = html.indexOf(end, from);
+    assert.ok(from >= 0 && to > from);
+    return html.slice(from, to);
+  };
+  const nodes = {
+    inqName: { value: 'Alex' },
+    inqPhone: { value: '1234567890' },
+    inqMsg: { style: {}, textContent: '' },
+    inqBtn: { style: {}, textContent: 'Request quote', disabled: false }
+  };
+  let submitted;
+  let opened;
+  const context = vm.createContext({
+    TRIPS: { live: { title: 'Manali', price: '6499' } },
+    currentModalTripId: 'missing',
+    document: {
+      getElementById: id => nodes[id],
+      querySelector: () => null
+    },
+    window: { open: url => { opened = url; } },
+    postLead: async payload => { submitted = payload; return { ok: true }; },
+    trackAnalytics() {},
+    formatTripPrice: value => `₹${value}`,
+    setTimeout() {}
+  });
+  vm.runInContext([
+    section('function openTripModal(id)', 'async function postLead('),
+    section('async function submitInquiry()', 'function closeModal()'),
+    section('function openTripWhatsApp()', 'function buildPaxBlocks(')
+  ].join('\n'), context);
+
+  context.openTripModal('meghalaya');
+  context.openBooking();
+  context.openTripWhatsApp();
+  assert.equal(opened, 'https://wa.me/918595919242');
+  await context.submitInquiry();
+  assert.match(nodes.inqMsg.textContent, /no longer available/);
+  assert.equal(submitted, undefined);
+
+  context.currentModalTripId = 'live';
+  await context.submitInquiry();
+  assert.equal(submitted.trip, 'Manali');
+  assert.equal(submitted.tripId, 'live');
+  context.openTripWhatsApp();
+  assert.match(new URL(opened).searchParams.get('text'), /Manali/);
+});
+
 test('upcoming trip actions route to booking and WhatsApp for the selected trip', () => {
   const html = fs.readFileSync(path.join(publicDir, 'upcoming-trips.html'), 'utf8');
   const functions = html.slice(html.indexOf('function bookCurrentTrip(){'), html.indexOf('// ===== TRIP DATA ====='));
