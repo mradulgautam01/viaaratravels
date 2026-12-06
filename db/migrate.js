@@ -43,6 +43,27 @@ async function migrate() {
     });
   }
 
+  // Add optional detailed itinerary PDF metadata to existing trips.
+  // Safe to run repeatedly on both SQLite and PostgreSQL.
+  const itineraryPdfColumns = [
+    'itineraryPdfUrl',
+    'itineraryPdfName',
+    'itineraryPdfSize'
+  ];
+
+  for (const column of itineraryPdfColumns) {
+    if (!(await db.schema.hasColumn('trips', column))) {
+      await db.schema.alterTable('trips', table => {
+        if (column === 'itineraryPdfSize') {
+          table.integer(column).nullable();
+        } else {
+          table.text(column).nullable();
+        }
+      });
+      console.log(`Added trips.${column}`);
+    }
+  }
+
   // ── trip_instances ───────────────────────────────────────────
   // One row per (trip × departure date) once the date has passed.
   // instanceId format: DEH061126A
@@ -131,6 +152,120 @@ async function migrate() {
   if (!(await db.schema.hasColumn('testimonials', 'email'))) {
     await db.schema.alterTable('testimonials', t => {
       t.string('email').defaultTo('');
+    });
+  }
+
+  // Import the original homepage testimonials exactly once.
+  // The marker and review inserts share one transaction so a partial
+  // import can never be recorded as complete.
+  const initialReviewsMigration = '20261125_seed_initial_homepage_reviews_v1';
+
+  if (!(await db.schema.hasTable('app_migrations'))) {
+    await db.schema.createTable('app_migrations', t => {
+      t.string('id').primary();
+      t.timestamp('applied_at').notNullable().defaultTo(db.fn.now());
+    });
+  }
+
+  await db.transaction(async trx => {
+    const alreadyApplied = await trx('app_migrations')
+      .where({ id: initialReviewsMigration })
+      .first();
+
+    if (alreadyApplied) return;
+
+    const initialReviews = [
+      {
+        name: 'Priya S.',
+        trip: 'Meghalaya trip',
+        body: 'The Meghalaya trip was life-changing \u2014 the root bridges, the people, the food. Viaara made every detail seamless. Didn\u2019t have to think about a thing.',
+        rating: 5,
+        status: 'approved',
+        email: ''
+      },
+      {
+        name: 'Rahul M.',
+        trip: 'Goa \u2013 Gokarna trip',
+        body: 'First group trip I ever did and I was honestly nervous. The Viaara team made it so easy \u2014 Goa to Gokarna was just incredible. Can\u2019t wait for the next one.',
+        rating: 5,
+        status: 'approved',
+        email: ''
+      },
+      {
+        name: 'Ananya K.',
+        trip: 'Udaipur trip',
+        body: 'Udaipur in 3 days felt surprisingly complete. Great curation, zero stress, and the rooftop dinner on Day 2 was something else. Already booked my next trip with Viaara.',
+        rating: 5,
+        status: 'approved',
+        email: ''
+      },
+      {
+        name: 'Siddharth V.',
+        trip: 'Meghalaya trip',
+        body: 'Never travelled in a group before \u2014 Viaara changed that. Everything was sorted, the vibe was great, and Meghalaya blew my mind. 10/10 would do it again.',
+        rating: 5,
+        status: 'approved',
+        email: ''
+      },
+      {
+        name: 'Nisha T.',
+        trip: 'Goa \u2013 Gokarna trip',
+        body: 'The sunset yacht cruise in Goa was worth the trip alone. Viaara handled everything \u2014 we just showed up and enjoyed. Already planning the next one.',
+        rating: 5,
+        status: 'approved',
+        email: ''
+      }
+    ];
+
+    await trx('testimonials').insert(initialReviews);
+
+    await trx('app_migrations').insert({
+      id: initialReviewsMigration
+    });
+
+    console.log('Imported five original homepage testimonials.');
+  });
+
+  // Homepage media assets: two video slots and two poster slots.
+  if (!(await db.schema.hasTable('homepage_media_assets'))) {
+    await db.schema.createTable('homepage_media_assets', t => {
+      t.string('id').primary();
+      t.string('type').notNullable(); // hero | posters
+      t.integer('slot').notNullable(); // 1 | 2
+      t.string('filename').notNullable();
+      t.text('url').notNullable();
+      t.string('mime_type').notNullable();
+      t.bigInteger('file_size').notNullable();
+      t.timestamp('created_at').notNullable().defaultTo(db.fn.now());
+
+      t.unique(['type', 'slot']);
+    });
+
+    console.log('Created homepage_media_assets table.');
+  }
+
+  // Stores the currently published video/poster pair.
+  if (!(await db.schema.hasTable('homepage_media_state'))) {
+    await db.schema.createTable('homepage_media_state', t => {
+      t.integer('id').primary();
+      t.string('video_asset_id').nullable();
+      t.string('poster_asset_id').nullable();
+      t.timestamp('updated_at').notNullable().defaultTo(db.fn.now());
+    });
+
+    console.log('Created homepage_media_state table.');
+  }
+
+  // Ensure the singleton publishing state exists.
+  const homepageMediaState = await db('homepage_media_state')
+    .where({ id: 1 })
+    .first();
+
+  if (!homepageMediaState) {
+    await db('homepage_media_state').insert({
+      id: 1,
+      video_asset_id: null,
+      poster_asset_id: null
     });
   }
 

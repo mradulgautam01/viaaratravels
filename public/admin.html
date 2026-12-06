@@ -134,6 +134,19 @@ html,body{height:100%;font-family:"DM Sans",sans-serif;font-size:14px;color:var(
 .ov-top-channel{margin-top:1rem;padding-top:0.75rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:0.8125rem;color:var(--text-m);}
 .ov-top-channel strong{color:var(--text);}
 
+/* Website-level social tracking links */
+.ov-social-links{margin-top:1.25rem;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;}
+.ov-social-head{margin-bottom:1rem;}
+.ov-social-title{font-size:0.9375rem;font-weight:700;margin-bottom:0.25rem;}
+.ov-social-sub{font-size:0.8125rem;color:var(--text-m);}
+.ov-social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.625rem;}
+.ov-social-item{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.75rem;border:1px solid var(--border);border-radius:9px;min-width:0;}
+.ov-social-name{font-size:0.85rem;font-weight:600;}
+.ov-social-url{font-size:0.7rem;color:var(--text-s);overflow-wrap:anywhere;margin-top:0.2rem;}
+.ov-social-copy{flex-shrink:0;background:#fff;border:1px solid var(--border);border-radius:7px;padding:0.4rem 0.7rem;font-family:"DM Sans",sans-serif;font-size:0.75rem;font-weight:600;cursor:pointer;color:var(--text);}
+.ov-social-copy:hover{border-color:var(--green);color:var(--green);}
+.ov-social-note{font-size:0.75rem;color:var(--text-s);margin-top:0.875rem;}
+@media(max-width:700px){.ov-social-grid{grid-template-columns:1fr;}}
 /* TRIPS PAGE */
 .analytics-strip{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:0.75rem;margin-bottom:1.25rem;align-items:stretch;}
 .analytic-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:0.875rem 1rem;display:flex;align-items:center;gap:0.75rem;}
@@ -153,6 +166,26 @@ html,body{height:100%;font-family:"DM Sans",sans-serif;font-size:14px;color:var(
 .sort-btn{display:flex;align-items:center;gap:0.35rem;font-size:0.8125rem;color:var(--text-m);cursor:pointer;padding:0.35rem 0.625rem;border-radius:6px;border:1.5px solid var(--border);background:#fff;}
 .sort-btn:hover{border-color:#bbb;color:var(--text);}
 .table-wrap{background:var(--card);border:1px solid var(--border);border-radius:11px;overflow-x:auto;}
+/* Keep Trips Inventory actions accessible during horizontal scrolling */
+.trips-table-wrap table thead th:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 12;
+  background: #fafafa;
+  box-shadow: -5px 0 8px -5px rgba(0,0,0,0.18);
+}
+
+.trips-table-wrap table tbody td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 5;
+  background: var(--card);
+  box-shadow: -5px 0 8px -5px rgba(0,0,0,0.12);
+}
+
+.trips-table-wrap table tbody tr:hover td:last-child {
+  background: #fafff8;
+}
 table{width:100%;border-collapse:collapse;min-width:960px;}
 thead th{background:#fafafa;padding:0.6rem 1rem;text-align:left;font-size:0.65rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-m);border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0;z-index:10;}
 thead th:first-child{padding-left:1.125rem;}
@@ -587,6 +620,12 @@ td:first-child{padding-left:1.125rem;}
         <div class="sb-item" data-page="payments" onclick="showPage('payments')"><div class="sb-item-left"><span class="sb-icon">&#8377;</span> Payments</div></div>
         <div class="sb-item" data-page="accounts" onclick="showPage('accounts')"><div class="sb-item-left"><span class="sb-icon">&#128450;</span> Accounts</div></div>
         <div class="sb-item" data-page="reviews" onclick="showPage('reviews')"><div class="sb-item-left"><span class="sb-icon">&#11088;</span> Reviews</div><span class="sb-badge" style="display:none"></span></div>
+        <div class="sb-section">WEBSITE</div>
+        <div class="sb-item" data-page="homepage-media" onclick="showPage('homepage-media')">
+          <div class="sb-item-left">
+            <span class="sb-icon">&#127909;</span> Homepage Media
+          </div>
+        </div>
       </nav>
       <div class="sb-footer">
         <div class="sb-logout" onclick="doLogout()">
@@ -614,30 +653,13 @@ td:first-child{padding-left:1.125rem;}
             <p>Here&#8217;s what&#8217;s happening with your trips today.</p>
           </div>
 
-          <div class="ov-top-row">
-            <button class="btn-new-trip" onclick="showPage('trips');openTripEdit(null)">&#43; New Trip</button>
-            <div class="ov-minisite-banner">
-              <div class="ov-minisite-icon">&#127760;</div>
-              <div class="ov-minisite-text">
-                <strong>Your website is live!</strong>
-                <span>viaara.in/travel</span>
-              </div>
-              <a href="index.html" target="_blank" class="btn-goto">Go to Site &rarr;</a>
-            </div>
-          </div>
-
           <div class="ov-main-grid">
             <!-- Traffic Performance -->
             <div class="ov-traffic-card">
               <div class="ov-traffic-header">
                 <div class="ov-traffic-title">Traffic performance</div>
-                <div class="ov-traffic-sub">See how travellers find your trips and whether they click through.</div>
+                <div class="ov-traffic-sub">Monitor website traffic, visitor activity and engagement trends.</div>
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
-                  <div class="ov-source-tabs">
-                    <button class="ov-source-tab active" onclick="setSourceTab(this)">All traffic</button>
-                    <button class="ov-source-tab" onclick="setSourceTab(this)">Viaara.in</button>
-                    <button class="ov-source-tab" onclick="setSourceTab(this)">Direct</button>
-                  </div>
                   <div class="ov-period-tabs">
                     <button class="ov-period-tab" onclick="setPeriod(this,'7')">7 days</button>
                     <button class="ov-period-tab active" onclick="setPeriod(this,'30')">30 days</button>
@@ -648,22 +670,22 @@ td:first-child{padding-left:1.125rem;}
 
               <div class="ov-metrics-row">
                 <div class="ov-metric">
-                  <div class="ov-metric-label">Total Views <span style="font-size:0.9rem;">&#128065;</span></div>
+                  <div class="ov-metric-label">Page Views <span style="font-size:0.9rem;">&#128065;</span></div>
                   <div class="ov-metric-val" id="mv-total">1,771</div>
                 </div>
                 <div class="ov-metric">
-                  <div class="ov-metric-label">Unique Views <span style="font-size:0.9rem;">&#128100;</span></div>
+                  <div class="ov-metric-label">Total Users <span style="font-size:0.9rem;">&#128100;</span></div>
                   <div class="ov-metric-val" id="mv-unique">454</div>
                   <div class="ov-metric-note">Distinct visitors</div>
                 </div>
                 <div class="ov-metric">
-                  <div class="ov-metric-label">Clicks <span style="font-size:0.9rem;">&#10022;</span></div>
+                  <div class="ov-metric-label">Sessions <span style="font-size:0.9rem;">&#10022;</span></div>
                   <div class="ov-metric-val" id="mv-clicks">199</div>
                 </div>
                 <div class="ov-metric">
-                  <div class="ov-metric-label">CTR <span style="font-size:0.9rem;">&#8599;</span></div>
+                  <div class="ov-metric-label">Engagement Rate <span style="font-size:0.9rem;">&#8599;</span></div>
                   <div class="ov-metric-val" id="mv-ctr">11.24%</div>
-                  <div class="ov-metric-note">Click-through rate</div>
+                  <div class="ov-metric-note">Engaged sessions / sessions</div>
                 </div>
               </div>
 
@@ -671,55 +693,55 @@ td:first-child{padding-left:1.125rem;}
                 <canvas id="trafficChart"></canvas>
               </div>
               <div class="ov-chart-legend">
-                <div class="ov-legend-item"><div class="ov-legend-dot" style="background:#d94f4f;width:16px;height:3px;"></div> Clicks</div>
-                <div class="ov-legend-item"><div class="ov-legend-dot" style="background:#1f7a4a;width:16px;height:3px;"></div> Unique</div>
-                <div class="ov-legend-item"><div class="ov-legend-dot" style="background:#1a6fa8;width:16px;height:3px;"></div> Total Views</div>
+                <div class="ov-legend-item"><div class="ov-legend-dot" style="background:#d94f4f;width:16px;height:3px;"></div> Sessions</div>
+                <div class="ov-legend-item"><div class="ov-legend-dot" style="background:#1f7a4a;width:16px;height:3px;"></div> Active Users</div>
+                <div class="ov-legend-item"><div class="ov-legend-dot" style="background:#1a6fa8;width:16px;height:3px;"></div> Page Views</div>
+              </div>
+              <div id="ga4LastUpdated"
+                   style="font-size:0.75rem;color:var(--text-m);text-align:right;padding:0.5rem 0.25rem;">
+                Waiting for analytics...
               </div>
             </div>
 
-            <!-- Traffic Sources -->
+            <!-- Consolidated Traffic Sources -->
             <div class="ov-sources-card">
               <div class="ov-sources-title">Traffic Sources</div>
-              <div class="ov-sources-sub">Where your visitors come from</div>
+              <div class="ov-sources-sub">Website sessions by source and platform</div>
 
-              <div class="ov-source-row">
-                <div class="ov-source-header">
-                  <div class="ov-source-name"><span class="ov-source-icon">&#128247;</span> Instagram</div>
-                  <div class="ov-source-stat"><strong>1,003</strong> views &nbsp; 56.63%</div>
-                </div>
-                <div class="ov-source-bar-bg"><div class="ov-source-bar" style="width:56.63%;background:#e1306c;"></div></div>
-              </div>
-
-              <div class="ov-source-row" style="margin-top:0.875rem;">
-                <div class="ov-source-header">
-                  <div class="ov-source-name"><span class="ov-source-icon">&#127760;</span> Direct</div>
-                  <div class="ov-source-stat"><strong>654</strong> views &nbsp; 36.93%</div>
-                </div>
-                <div class="ov-source-bar-bg"><div class="ov-source-bar" style="width:36.93%;background:#555;"></div></div>
-              </div>
-
-              <div class="ov-source-row" style="margin-top:0.875rem;">
-                <div class="ov-source-header">
-                  <div class="ov-source-name"><span class="ov-source-icon">&#128269;</span> Google</div>
-                  <div class="ov-source-stat"><strong>107</strong> views &nbsp; 6.04%</div>
-                </div>
-                <div class="ov-source-bar-bg"><div class="ov-source-bar" style="width:6.04%;background:#4285f4;"></div></div>
-              </div>
-
-              <div class="ov-source-row" style="margin-top:0.875rem;">
-                <div class="ov-source-header">
-                  <div class="ov-source-name"><span class="ov-source-icon">&#128241;</span> Facebook</div>
-                  <div class="ov-source-stat"><strong>7</strong> views &nbsp; 0.4%</div>
-                </div>
-                <div class="ov-source-bar-bg"><div class="ov-source-bar" style="width:0.4%;background:#1877f2;"></div></div>
-              </div>
-
-              <div class="ov-top-channel">
-                <span>Top channel</span>
-                <strong>&#128247; Instagram (56.63%)</strong>
+              <div id="ga4TrafficSources">
+                <div class="ov-sources-sub">Loading traffic sources...</div>
               </div>
             </div>
           </div>
+          <section class="ov-social-links" aria-labelledby="ovSocialTitle">
+            <div class="ov-social-head">
+              <div class="ov-social-title" id="ovSocialTitle">Social Media Tracking Links</div>
+              <div class="ov-social-sub">Copy these permanent website links into your social media profiles to measure traffic by platform.</div>
+            </div>
+            <div class="ov-social-grid">
+              <div class="ov-social-item">
+                <div><div class="ov-social-name">Instagram</div><div class="ov-social-url">viaaratravels.com · Instagram</div></div>
+                <button class="ov-social-copy" type="button" onclick="copySocialTrackingLink('instagram','social')">Copy link</button>
+              </div>
+              <div class="ov-social-item">
+                <div><div class="ov-social-name">Facebook</div><div class="ov-social-url">viaaratravels.com · Facebook</div></div>
+                <button class="ov-social-copy" type="button" onclick="copySocialTrackingLink('facebook','social')">Copy link</button>
+              </div>
+              <div class="ov-social-item">
+                <div><div class="ov-social-name">LinkedIn</div><div class="ov-social-url">viaaratravels.com · LinkedIn</div></div>
+                <button class="ov-social-copy" type="button" onclick="copySocialTrackingLink('linkedin','social')">Copy link</button>
+              </div>
+              <div class="ov-social-item">
+                <div><div class="ov-social-name">YouTube</div><div class="ov-social-url">viaaratravels.com · YouTube</div></div>
+                <button class="ov-social-copy" type="button" onclick="copySocialTrackingLink('youtube','video')">Copy link</button>
+              </div>
+              <div class="ov-social-item">
+                <div><div class="ov-social-name">WhatsApp</div><div class="ov-social-url">viaaratravels.com · WhatsApp</div></div>
+                <button class="ov-social-copy" type="button" onclick="copySocialTrackingLink('whatsapp','messaging')">Copy link</button>
+              </div>
+            </div>
+            <div class="ov-social-note">Add each link to the corresponding social media profile. These links track website visits, not social post impressions.</div>
+          </section>
         </div>
 
         <!-- ═══ TRIPS ═══ -->
@@ -751,7 +773,7 @@ td:first-child{padding-left:1.125rem;}
               </div>
             </div>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap trips-table-wrap">
             <table>
               <thead><tr><th style="width:36px;"></th><th style="width:52px;text-align:center;">Published</th><th style="width:52px;text-align:center;">Special</th><th style="width:56px;">Image</th><th>Trip Title</th><th style="width:110px;">Trip ID</th><th>Price</th><th>Next start</th><th>Duration</th><th>Performance</th><th>Status</th><th style="width:40px;"></th></tr></thead>
               <tbody id="tripsTable"></tbody>
@@ -814,6 +836,41 @@ td:first-child{padding-left:1.125rem;}
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+        <div class="page" id="page-homepage-media">
+          <div class="page-header">
+            <div>
+              <h1>Homepage Media</h1>
+              <p>Manage the homepage hero video and poster images</p>
+            </div>
+          </div>
+
+          <div style="padding:0 2rem 1.5rem;">
+            <div style="background:var(--surface,#fff);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1.5rem;">
+              <div style="font-weight:700;margin-bottom:0.4rem;">Publishing</div>
+              <p style="font-size:0.85rem;color:var(--text-m);margin:0 0 1rem;">
+                Choose one video and one poster. Both will become active together.
+                Uploading or previewing assets does not change the live homepage.
+              </p>
+
+              <div id="hmPublishSelection" style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;"></div>
+
+              <button class="btn-primary" id="hmPublishBtn" onclick="publishHomepageMedia()">
+                Publish Video + Poster
+              </button>
+              <span id="hmPublishStatus" style="font-size:0.82rem;margin-left:0.75rem;"></span>
+            </div>
+
+            <div id="hmMediaStatus" style="margin-bottom:1rem;font-size:0.85rem;color:var(--text-m);">
+              Loading homepage media...
+            </div>
+
+            <h2 style="font-size:1rem;margin:1.5rem 0 0.8rem;">Hero videos</h2>
+            <div id="hmVideoSlots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;"></div>
+
+            <h2 style="font-size:1rem;margin:1.8rem 0 0.8rem;">Poster images</h2>
+            <div id="hmPosterSlots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;"></div>
           </div>
         </div>
         <div class="page" id="page-minisite"><div class="page-header"><h1>Mini-Site</h1><p>Your public-facing trip page</p></div><div class="empty-state"><div class="es-icon">&#127760;</div><h3>Mini-site settings</h3><p>Customise your public trip listing page here.</p></div></div>
@@ -1073,7 +1130,7 @@ function setGreeting(){const h=new Date().getHours();const g=h<12?'Good morning'
 function showApp(){
   document.getElementById('loginScreen').style.display='none';
   document.getElementById('app').style.display='block';
-  setGreeting();showPage('overview');initChart();updateLeadsBadge();loadBookings();loadTripsFromAPI();
+  setGreeting();showPage('overview');loadGA4Analytics();updateLeadsBadge();loadBookings();loadTripsFromAPI();
 }
 function showLogin(){
   document.getElementById('app').style.display='none';
@@ -1117,7 +1174,7 @@ async function doLogout(){
 })();
 
 /* ── NAV ── */
-const PAGE_TITLES={overview:'Overview',trips:'Trips Inventory',offers:'Offers',leads:'Leads',enquiries:'Enquiries',reviews:'Reviews',minisite:'Mini-Site',itineraries:'Itineraries',departures:'Departures',bookings:'Bookings',customers:'Customers',followups:'Follow-ups',payments:'Payments',accounts:'Accounts'};
+const PAGE_TITLES={overview:'Overview',trips:'Trips Inventory',offers:'Offers',leads:'Leads',enquiries:'Enquiries',reviews:'Reviews','homepage-media':'Homepage Media',minisite:'Mini-Site',itineraries:'Itineraries',departures:'Departures',bookings:'Bookings',customers:'Customers',followups:'Follow-ups',payments:'Payments',accounts:'Accounts'};
 let etPendingNav=null;
 let etOriginalStatus=null;
 
@@ -1138,6 +1195,7 @@ function showPage(page,force){
   else if(page==='departures')renderDepartures();
   else if(page==='leads')loadLeads();
   else if(page==='reviews')loadReviews();
+  else if(page==='homepage-media')loadHomepageMedia();
   else if(page==='bookings')loadBookings();
   updateLeadsBadge();
   updateBookingsBadge();
@@ -1188,6 +1246,9 @@ async function ngSaveDraft(){
       special:existing?!!existing.special:false,
       images,
       itinerary:etGetItinList(),
+      itineraryPdfUrl:etItineraryPdfUrl || null,
+      itineraryPdfName:etItineraryPdfName || null,
+      itineraryPdfSize:etItineraryPdfUrl ? etItineraryPdfSize : null,
       included:etGetList('etInclList'),
       exclusions:etGetList('etExclList'),
       tags:[...etSelectedTagsSet],
@@ -1204,6 +1265,7 @@ async function ngSaveDraft(){
       :tripsApiCall('POST','',trip);
 
     await call;
+    await etDeleteReplacedItineraryPdf();
 
     closeTripEdit();
     document.getElementById('navGuardModal').style.display='none';
@@ -1220,7 +1282,32 @@ async function ngSaveDraft(){
   }
 }
 
-function ngDiscardEdits(){
+async function etDiscardUploadedItineraryPdfs() {
+  for (const url of etUploadedItineraryPdfUrls) {
+    if (!url || url === etOriginalItineraryPdfUrl) continue;
+
+    try {
+      const response = await fetch('/api/upload/itinerary-pdf', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ url })
+      });
+
+      if (!response.ok) {
+        throw new Error('PDF deletion failed');
+      }
+    } catch (error) {
+      console.error('[admin] Discarded PDF cleanup failed:', error);
+      showToast('Discarded changes, but an uploaded PDF could not be deleted.', 'error');
+    }
+  }
+
+  etUploadedItineraryPdfUrls = [];
+}
+
+async function ngDiscardEdits(){
+  await etDiscardUploadedItineraryPdfs();
   closeTripEdit();
   document.getElementById('navGuardModal').style.display='none';
   const target=etPendingNav||'trips';
@@ -1228,71 +1315,273 @@ function ngDiscardEdits(){
   showPage(target,true);
 }
 
-/* ── CHART ── */
-let chartInst=null;
-const CHART_DATA={
-  '30':{
-    labels:['Sep 26','Sep 29','Oct 2','Oct 5','Oct 8','Oct 11','Oct 14','Oct 17','Oct 20','Oct 24'],
-    total:[80,120,95,160,130,280,190,210,175,330],
-    unique:[30,45,35,60,50,100,75,85,68,120],
-    clicks:[8,12,9,18,14,32,22,25,20,39]
-  },
-  '7':{
-    labels:['Oct 18','Oct 19','Oct 20','Oct 21','Oct 22','Oct 23','Oct 24'],
-    total:[175,190,210,225,240,290,330],
-    unique:[68,73,82,87,93,108,120],
-    clicks:[20,22,25,27,29,34,39]
-  },
-  '90':{
-    labels:['Aug','Sep 1','Sep 15','Oct 1','Oct 8','Oct 15','Oct 20','Oct 24'],
-    total:[40,90,140,200,290,350,310,380],
-    unique:[15,35,55,78,108,135,120,148],
-    clicks:[4,10,15,22,33,42,37,46]
-  }
-};
-const METRIC_DATA={
-  '30':{total:'1,771',unique:'454',clicks:'199',ctr:'11.24%'},
-  '7':{total:'1,460',unique:'531',clicks:'146',ctr:'10.0%'},
-  '90':{total:'1,799',unique:'571',clicks:'227',ctr:'12.62%'}
-};
-let activePeriod='30';
-function initChart(){
-  const ctx=document.getElementById('trafficChart');if(!ctx)return;
-  if(chartInst)chartInst.destroy();
-  const d=CHART_DATA[activePeriod];
-  chartInst=new Chart(ctx,{
-    type:'line',
-    data:{
-      labels:d.labels,
-      datasets:[
-        {label:'Clicks',data:d.clicks,borderColor:'#d94f4f',backgroundColor:'rgba(217,79,79,0.05)',tension:0.4,pointRadius:2,pointHoverRadius:4,borderWidth:2,fill:true},
-        {label:'Unique',data:d.unique,borderColor:'#1f7a4a',backgroundColor:'rgba(31,122,74,0.05)',tension:0.4,pointRadius:2,pointHoverRadius:4,borderWidth:2,fill:true},
-        {label:'Total Views',data:d.total,borderColor:'#1a6fa8',backgroundColor:'rgba(26,111,168,0.06)',tension:0.4,pointRadius:2,pointHoverRadius:4,borderWidth:2,fill:true}
+/* ── GA4 CHART & OVERVIEW ── */
+let chartInst = null;
+let activePeriod = '30';
+let ga4RequestId = 0;
+
+function formatMetric(value) {
+  return Number(value || 0).toLocaleString('en-US');
+}
+
+function initChart(chartData) {
+  const ctx = document.getElementById('trafficChart');
+  if (!ctx) return;
+
+  if (chartInst) chartInst.destroy();
+
+  const rows = Array.isArray(chartData) ? chartData : [];
+
+  // The API sends YYYY-MM-DD; YYYYMMDD is accepted too.
+  const labels = rows.map(row => {
+    const date = String(row.date || '');
+    const parts = /^(\d{4})-?(\d{2})-?(\d{2})$/.exec(date);
+    if (!parts) return date;
+
+    return new Date(
+      Number(parts[1]),
+      Number(parts[2]) - 1,
+      Number(parts[3])
+    ).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric'
+    });
+  });
+
+  chartInst = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Sessions',
+          data: rows.map(row => Number(row.sessions || 0)),
+          borderColor: '#d94f4f',
+          backgroundColor: 'rgba(217,79,79,0.05)',
+          tension: 0.4,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          borderWidth: 2,
+          fill: true
+        },
+        {
+          label: 'Active Users',
+          data: rows.map(row => Number(row.activeUsers || 0)),
+          borderColor: '#1f7a4a',
+          backgroundColor: 'rgba(31,122,74,0.05)',
+          tension: 0.4,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          borderWidth: 2,
+          fill: true
+        },
+        {
+          label: 'Page Views',
+          data: rows.map(row => Number(row.pageViews || 0)),
+          borderColor: '#1a6fa8',
+          backgroundColor: 'rgba(26,111,168,0.06)',
+          tension: 0.4,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          borderWidth: 2,
+          fill: true
+        }
       ]
     },
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,backgroundColor:'#fff',titleColor:'#1a1a1a',bodyColor:'#666',borderColor:'#e8e8e8',borderWidth:1,padding:10,titleFont:{family:'DM Sans',weight:'600'},bodyFont:{family:'DM Sans'}}},
-      scales:{
-        x:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{family:'DM Sans',size:11},color:'#aaa'}},
-        y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{family:'DM Sans',size:11},color:'#aaa'},beginAtZero:true}
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          mode: 'index',
+          intersect: false,
+          backgroundColor: '#fff',
+          titleColor: '#1a1a1a',
+          bodyColor: '#666',
+          borderColor: '#e8e8e8',
+          borderWidth: 1,
+          padding: 10,
+          titleFont: { family: 'DM Sans', weight: '600' },
+          bodyFont: { family: 'DM Sans' }
+        }
       },
-      interaction:{mode:'nearest',axis:'x',intersect:false}
+      scales: {
+        x: {
+          grid: { color: 'rgba(0,0,0,0.04)' },
+          ticks: {
+            font: { family: 'DM Sans', size: 11 },
+            color: '#aaa'
+          }
+        },
+        y: {
+          grid: { color: 'rgba(0,0,0,0.04)' },
+          ticks: {
+            font: { family: 'DM Sans', size: 11 },
+            color: '#aaa'
+          },
+          beginAtZero: true
+        }
+      },
+      interaction: {
+        mode: 'nearest',
+        axis: 'x',
+        intersect: false
+      }
     }
   });
 }
-function setPeriod(btn,period){
-  document.querySelectorAll('.ov-period-tab').forEach(t=>t.classList.remove('active'));
-  btn.classList.add('active');
-  activePeriod=period;
-  const m=METRIC_DATA[period];
-  document.getElementById('mv-total').textContent=m.total;
-  document.getElementById('mv-unique').textContent=m.unique;
-  document.getElementById('mv-clicks').textContent=m.clicks;
-  document.getElementById('mv-ctr').textContent=m.ctr;
-  initChart();
+
+function renderGA4TrafficSources(sources) {
+  const container = document.getElementById('ga4TrafficSources');
+  if (!container) return;
+
+  const categories = [
+    { label: 'Direct', icon: '\u2192', color: '#64748b' },
+    { label: 'Google Search', icon: '\u{1F50E}', color: '#4285f4' },
+    { label: 'Instagram', icon: '\u{1F4F8}', color: '#e1306c' },
+    { label: 'Facebook', icon: '\u{1F4D8}', color: '#1877f2' },
+    { label: 'LinkedIn', icon: '\u{1F4BC}', color: '#0a66c2' },
+    { label: 'YouTube', icon: '\u25B6', color: '#ff0000' },
+    { label: 'WhatsApp', icon: '\u{1F4AC}', color: '#25d366' },
+    { label: 'AI Assistant', icon: '\u2728', color: '#805ad5' },
+    { label: 'Unassigned', icon: '\u{1F50D}', color: '#94a3b8' }
+  ];
+
+  const counts = Object.fromEntries(
+    (Array.isArray(sources) ? sources : []).map(source => [
+      String(source.channel || '').toLowerCase(),
+      Number(source.sessions || 0)
+    ])
+  );
+
+  const total = Object.values(counts).reduce(
+    (sum, sessions) => sum + sessions, 0
+  );
+
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+
+  const rows = categories.map(category => {
+    const sessions = counts[category.label.toLowerCase()] || 0;
+    const percentage = total ? (sessions / total) * 100 : 0;
+
+    return `
+      <div class="ov-source-row">
+        <div class="ov-source-header">
+          <div class="ov-source-name">
+            <span class="ov-source-icon">${category.icon}</span>
+            ${escapeHtml(category.label)}
+          </div>
+          <div class="ov-source-stat">
+            <strong>${sessions.toLocaleString('en-US')}</strong>
+            sessions &nbsp; ${percentage.toFixed(2)}%
+          </div>
+        </div>
+        <div class="ov-source-bar-bg">
+          <div class="ov-source-bar"
+               style="width:${percentage}%;background:${category.color};">
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const top = categories.reduce(
+    (best, category) => {
+      const sessions = counts[category.label.toLowerCase()] || 0;
+      return sessions > best.sessions
+        ? { label: category.label, sessions }
+        : best;
+    },
+    { label: '', sessions: 0 }
+  );
+
+  container.innerHTML = `
+    ${rows}
+    ${total > 0 ? `
+      <div class="ov-top-channel">
+        <span>Top source</span>
+        <strong>${escapeHtml(top.label)} (${(
+          top.sessions / total * 100
+        ).toFixed(2)}%)</strong>
+      </div>` : ''}
+  `;
 }
-function setSourceTab(btn){document.querySelectorAll('.ov-source-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');}
+
+async function loadGA4Analytics(period = activePeriod) {
+  const requestId = ++ga4RequestId;
+
+  const totalEl = document.getElementById('mv-total');
+  const usersEl = document.getElementById('mv-unique');
+  const sessionsEl = document.getElementById('mv-clicks');
+  const engagementEl = document.getElementById('mv-ctr');
+
+  try {
+    const response = await fetch(
+      `/api/analytics/ga4?days=${encodeURIComponent(period)}`,
+      { credentials: 'same-origin' }
+    );
+
+    if (!response.ok) {
+      throw new Error(`GA4 request failed (${response.status})`);
+    }
+
+    const data = await response.json();
+
+    // Ignore an older request if the user has selected another period.
+    if (requestId !== ga4RequestId) return;
+
+    totalEl.textContent = formatMetric(data.pageViews);
+    usersEl.textContent = formatMetric(data.users);
+    sessionsEl.textContent = formatMetric(data.sessions);
+
+    engagementEl.textContent =
+      `${(Number(data.engagementRate || 0) * 100).toFixed(2)}%`;
+    engagementEl.removeAttribute('title');
+
+    initChart(data.chart);
+    renderGA4TrafficSources(data.trafficSources);
+
+    const updatedEl = document.getElementById('ga4LastUpdated');
+
+    if (updatedEl) {
+      const updated = new Date(data.updatedAt);
+
+      updatedEl.textContent = Number.isNaN(updated.getTime())
+        ? 'Last updated: unavailable'
+        : `Last updated: ${updated.toLocaleString()}`;
+    }
+
+  } catch (error) {
+    console.error('Unable to load GA4 analytics:', error);
+
+    if (requestId === ga4RequestId) {
+      engagementEl.title = 'Unable to refresh GA4 data. Please try again.';
+    }
+  }
+}
+
+function setPeriod(btn, period) {
+  document.querySelectorAll('.ov-period-tab')
+    .forEach(tab => tab.classList.remove('active'));
+
+  btn.classList.add('active');
+  activePeriod = period;
+
+  loadGA4Analytics(period);
+}
+
+function setSourceTab(btn) {
+  document.querySelectorAll('.ov-source-tab')
+    .forEach(tab => tab.classList.remove('active'));
+
+  btn.classList.add('active');
+}
 
 /* ── SORT ── */
 let tripsSort='newest';
@@ -1992,10 +2281,51 @@ function toggleSpecial(id){
 }
 
 /* ── TOAST ── */
+function copySocialTrackingLink(source, medium){
+  const allowed = ['instagram', 'facebook', 'linkedin', 'youtube', 'whatsapp'];
+
+  if (!allowed.includes(source)) {
+    showToast('Invalid tracking platform', 'error');
+    return;
+  }
+
+  const value = 'https://viaaratravels.com/go/' + source;
+
+  const fallback = () => {
+    const input = document.createElement('textarea');
+    input.value = value;
+    input.style.position = 'fixed';
+    input.style.opacity = '0';
+    document.body.appendChild(input);
+    input.select();
+
+    try {
+      const copied = document.execCommand('copy');
+      showToast(copied ? 'Short tracking link copied ✓' : 'Unable to copy link', copied ? 'success' : 'error');
+    } catch(e) {
+      showToast('Unable to copy link', 'error');
+    }
+
+    input.remove();
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(value)
+      .then(() => showToast('Short tracking link copied ✓', 'success'))
+      .catch(fallback);
+  } else {
+    fallback();
+  }
+}
 function showToast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+(type||'');setTimeout(()=>t.classList.add('show'),10);setTimeout(()=>t.classList.remove('show'),3000);}
 
 /* ── EDIT TRIP ── */
 let etCurrentId=null, etObserver=null, etActiveStep=1, etIsArchived=false;
+let etItineraryPdfUrl = '';
+let etItineraryPdfName = '';
+let etItineraryPdfSize = 0;
+let etOriginalItineraryPdfUrl = '';
+let etUploadedItineraryPdfUrls = [];
 let etSelectedTagsSet=new Set();
 const TAG_CATS={
   activity:['Trekking','Camping','Rafting','Skiing','Snowboarding','Scuba Diving','Snorkeling','Paragliding','Bungee Jumping','Rock Climbing','Mountaineering','Cycling','Kayaking','Surfing','Wildlife Safari','Photography','Bird Watching','Fishing','Zip Lining','Horse Riding','Sightseeing','Temple Visit','Yoga Retreat','Food Tour','Road Trip'],
@@ -2022,10 +2352,26 @@ function openTripEdit(id){
   // Duration parse
   const dur=t?t.duration:''; const dm=dur.match(/(\d+)\s*[Dd]/); const nm=dur.match(/(\d+)\s*[Nn]/);
   document.getElementById('etDays').value=dm?dm[1]:''; document.getElementById('etNights').value=nm?nm[1]:'';
-  // Tags (destinations)
-  initTagInput('etDestTags','etDestNote',t?[t.location]:[],5,'destination','destinations');
+  // Tags (destinations): restore the full list in its original order.
+  const savedDestinations = t
+    ? (Array.isArray(t.destinations) && t.destinations.length
+        ? t.destinations
+        : String(t.subLocation || t.location || '')
+            .split(/\s*(?:,|·|Â·|Ã‚Â·)\s*/)
+            .map(d => d.trim())
+            .filter(Boolean))
+    : [];
+
+  initTagInput('etDestTags','etDestNote',savedDestinations,5,'destination','destinations');
   initCityTagInput('etCityTags','etCityNote',t?(t.departureCities||[]):[],3);
   // Step 2 - itinerary
+  etItineraryPdfUrl = t ? (t.itineraryPdfUrl || '') : '';
+  etOriginalItineraryPdfUrl = etItineraryPdfUrl;
+  etUploadedItineraryPdfUrls = [];
+  etItineraryPdfName = t ? (t.itineraryPdfName || '') : '';
+  etItineraryPdfSize = t ? (t.itineraryPdfSize || 0) : 0;
+
+  etRenderItineraryPdf();
   etRenderItinList(t?t.itinerary:[]);
   // Inclusions / exclusions
   etRenderList('etInclList',t?t.included:[],'incl');
@@ -2104,6 +2450,9 @@ async function saveTripEdit(saveStatus){
       duration:dur, status:resolvedStatus,
       images,
       itinerary:etGetItinList(),
+      itineraryPdfUrl:etItineraryPdfUrl || null,
+      itineraryPdfName:etItineraryPdfName || null,
+      itineraryPdfSize:etItineraryPdfUrl ? etItineraryPdfSize : null,
       included:etGetList('etInclList'),
       exclusions:etGetList('etExclList'),
       tags:[...etSelectedTagsSet],
@@ -2117,6 +2466,7 @@ async function saveTripEdit(saveStatus){
     const call=isEdit?tripsApiCall('PUT','/'+etCurrentId,trip):tripsApiCall('POST','',trip);
 
     await call;
+    await etDeleteReplacedItineraryPdf();
 
     closeTripEdit();
     showPage('trips');
@@ -2331,6 +2681,124 @@ function updateTagNote(containerId,noteId,max,plural){
   if(n){const count=c.querySelectorAll('.tag-chip-et').length; n.textContent=count+' / '+max+' '+plural;}
 }
 function getTagsFrom(containerId){return[...document.querySelectorAll('#'+containerId+' .tag-chip-et')].map(c=>c.textContent.slice(0,-1));}
+
+async function etDeleteReplacedItineraryPdf() {
+  const urlsToDelete = [
+    ...(etOriginalItineraryPdfUrl !== etItineraryPdfUrl
+      ? [etOriginalItineraryPdfUrl]
+      : []),
+    ...etUploadedItineraryPdfUrls.filter(
+      url => url !== etItineraryPdfUrl
+    )
+  ].filter((url, index, urls) => url && urls.indexOf(url) === index);
+
+  let failed = false;
+
+  for (const url of urlsToDelete) {
+    try {
+      const response = await fetch('/api/upload/itinerary-pdf', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ url })
+      });
+
+      if (!response.ok) throw new Error('PDF deletion failed');
+    } catch (error) {
+      failed = true;
+      console.error('[admin] Itinerary PDF cleanup failed:', error);
+    }
+  }
+
+  etOriginalItineraryPdfUrl = etItineraryPdfUrl;
+  etUploadedItineraryPdfUrls = etItineraryPdfUrl
+    ? [etItineraryPdfUrl]
+    : [];
+
+  if (failed) {
+    showToast('Trip saved, but an old PDF could not be deleted.', 'error');
+  }
+}
+
+function etRenderItineraryPdf() {
+  const hasPdf = !!etItineraryPdfUrl;
+
+  document.getElementById('etPdfEmptyState').style.display =
+    hasPdf ? 'none' : 'block';
+
+  document.getElementById('etPdfFileState').style.display =
+    hasPdf ? 'flex' : 'none';
+
+  document.getElementById('etPdfFileName').textContent =
+    etItineraryPdfName || 'Detailed itinerary.pdf';
+
+  document.getElementById('etPdfFileSize').textContent =
+    etItineraryPdfSize
+      ? (etItineraryPdfSize / (1024 * 1024)).toFixed(2) + ' MB'
+      : '';
+
+  document.getElementById('etPdfUploadStatus').textContent = '';
+}
+
+async function etUploadItineraryPdf(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+
+  if (file.type !== 'application/pdf' || !file.name.toLowerCase().endsWith('.pdf')) {
+    showToast('Please select a PDF file.', 'error');
+    input.value = '';
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    showToast('PDF must be 10 MB or smaller.', 'error');
+    input.value = '';
+    return;
+  }
+
+  const status = document.getElementById('etPdfUploadStatus');
+  status.textContent = 'Uploading PDF...';
+
+  try {
+    const formData = new FormData();
+    formData.append('pdf', file);
+
+    const response = await fetch('/api/upload/itinerary-pdf', {
+      method: 'POST',
+      body: formData,
+      credentials: 'same-origin'
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'PDF upload failed');
+    }
+
+    etItineraryPdfUrl = result.url;
+    etItineraryPdfName = result.filename;
+    etItineraryPdfSize = result.size;
+    etUploadedItineraryPdfUrls.push(result.url);
+
+    etRenderItineraryPdf();
+    showToast('Detailed itinerary PDF uploaded.', 'success');
+
+  } catch (error) {
+    console.error('[admin] Itinerary PDF upload failed:', error);
+    status.textContent = error.message || 'Upload failed.';
+    showToast('PDF upload failed.', 'error');
+  } finally {
+    input.value = '';
+  }
+}
+
+function etRemoveItineraryPdf() {
+  etItineraryPdfUrl = '';
+  etItineraryPdfName = '';
+  etItineraryPdfSize = 0;
+  etRenderItineraryPdf();
+  showToast('PDF removed from this trip. Save the trip to confirm.', 'success');
+}
 
 /* ── SHORT ITINERARY ── */
 function etRenderItinList(itin){
@@ -3228,6 +3696,48 @@ async function clearLeads(){
         <div class="et-section-title">What travelers see</div>
         <div class="et-section-sub">Highlights, quick itinerary and package details</div>
 
+        <!-- Detailed itinerary PDF -->
+        <div class="et-block-title">Detailed itinerary PDF (Optional)</div>
+        <div class="et-block-sub">
+          Upload a detailed itinerary for travelers to download. PDF only, maximum 10 MB.
+        </div>
+
+        <div id="etPdfUploadBox" style="border:1px dashed var(--border);border-radius:9px;padding:1rem;margin-bottom:1.25rem;background:#fafafa;">
+          <input
+            type="file"
+            id="etItineraryPdfInput"
+            accept="application/pdf,.pdf"
+            style="display:none"
+            onchange="etUploadItineraryPdf(this)"
+          >
+
+          <div id="etPdfEmptyState">
+            <button type="button" class="btn-add-row"
+              onclick="document.getElementById('etItineraryPdfInput').click()">
+              + Upload detailed itinerary PDF
+            </button>
+          </div>
+
+          <div id="etPdfFileState" style="display:none;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+            <div>
+              <div id="etPdfFileName" style="font-weight:600;font-size:0.875rem;"></div>
+              <div id="etPdfFileSize" style="font-size:0.75rem;color:var(--text-m);margin-top:0.2rem;"></div>
+            </div>
+            <div style="display:flex;gap:0.5rem;">
+              <button type="button" class="btn-add-row"
+                onclick="document.getElementById('etItineraryPdfInput').click()">
+                Replace
+              </button>
+              <button type="button" class="btn-remove"
+                onclick="etRemoveItineraryPdf()">
+                Remove
+              </button>
+            </div>
+          </div>
+
+          <div id="etPdfUploadStatus" style="font-size:0.75rem;margin-top:0.5rem;color:var(--text-m);"></div>
+        </div>
+
         <!-- Short itinerary -->
         <div class="et-block-title">Quick day-by-day plan</div>
         <div class="et-block-sub">Travelers scan this before opening the full itinerary. One short line per day is enough.</div>
@@ -3534,6 +4044,332 @@ function tpSlide(dir){
   tpCarouselIdx=Math.max(0,Math.min(tpCarouselImgs.length-1,tpCarouselIdx+dir));
   document.getElementById('tpCarouselTrack').style.transform='translateX(-'+tpCarouselIdx*100+'%)';
   document.getElementById('tpCounter').textContent=(tpCarouselIdx+1)+' / '+tpCarouselImgs.length;
+}
+
+/* ── HOMEPAGE MEDIA MANAGER ── */
+
+let hmAssets = [];
+let hmActive = { videoId: null, posterId: null };
+let hmSelectedVideo = null;
+let hmSelectedPoster = null;
+let hmBusy = false;
+let hmLoadSeq = 0;
+
+function hmEscape(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function(c) {
+    return {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c];
+  });
+}
+
+function hmSetStatus(message, error) {
+  const el = document.getElementById('hmMediaStatus');
+  if (!el) return;
+  el.textContent = message;
+  el.style.color = error ? '#dc2626' : 'var(--text-m)';
+}
+
+async function hmRequest(url, options) {
+  const response = await fetch('/api/homepage-media' + url, {
+    credentials: 'same-origin',
+    cache: 'no-store',
+    ...(options || {})
+  });
+
+  if (response.status === 401) {
+    hmAssets = [];
+    hmActive = { videoId: null, posterId: null };
+    hmSelectedVideo = null;
+    hmSelectedPoster = null;
+    showLogin();
+    throw new Error('Session expired — please log in again');
+  }
+
+  if (!response.ok) {
+    let result;
+    try {
+      result = await response.json();
+    } catch (err) {
+      console.warn('[Viaara] Invalid homepage media error response:', err);
+    }
+    throw new Error(result && result.error || 'Request failed (' + response.status + ')');
+  }
+
+  return response.json();
+}
+
+function hmFindAsset(id) {
+  return hmAssets.find(function(asset) {
+    return asset.id === id;
+  }) || null;
+}
+
+async function loadHomepageMedia() {
+  const seq = ++hmLoadSeq;
+  hmSetStatus('Loading homepage media...');
+
+  try {
+    const data = await hmRequest('');
+    if (seq !== hmLoadSeq) return false;
+    if (!data || !Array.isArray(data.assets) || !data.active || typeof data.active !== 'object') {
+      throw new Error('Unexpected response from server');
+    }
+
+    hmAssets = data.assets;
+    hmActive = data.active;
+
+    if (!hmFindAsset(hmSelectedVideo)) {
+      hmSelectedVideo = hmActive.videoId ||
+        ((hmAssets.find(a => a.type === 'hero') || {}).id || null);
+    }
+
+    if (!hmFindAsset(hmSelectedPoster)) {
+      hmSelectedPoster = hmActive.posterId ||
+        ((hmAssets.find(a => a.type === 'posters') || {}).id || null);
+    }
+
+    renderHomepageMedia();
+    hmSetStatus('Media loaded. Uploads remain unpublished until you publish the pair.');
+    return true;
+  } catch (err) {
+    if (seq === hmLoadSeq) hmSetStatus(err.message || 'Could not load homepage media.', true);
+    return false;
+  }
+}
+
+function hmRenderSlot(type, slot) {
+  const storageType = type === 'video' ? 'hero' : 'posters';
+
+  const asset = hmAssets.find(function(a) {
+    return a.type === storageType && Number(a.slot) === slot;
+  });
+
+  const selected = asset && (
+    type === 'video'
+      ? hmSelectedVideo === asset.id
+      : hmSelectedPoster === asset.id
+  );
+
+  const active = asset && (
+    type === 'video'
+      ? hmActive.videoId === asset.id
+      : hmActive.posterId === asset.id
+  );
+
+  const title = type === 'video' ? 'Hero video' : 'Poster image';
+
+  let preview = '';
+
+  if (asset) {
+    preview = type === 'video'
+      ? '<video controls preload="metadata" playsinline style="width:100%;max-height:190px;background:#111;border-radius:8px;margin:0.8rem 0;" src="' + hmEscape(asset.url) + '"></video>'
+      : '<img src="' + hmEscape(asset.url) + '" alt="Homepage poster preview" style="width:100%;max-height:190px;object-fit:contain;background:#f3f3f3;border-radius:8px;margin:0.8rem 0;">';
+  }
+
+  let actions = '';
+
+  if (asset) {
+    actions =
+      '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">' +
+        '<button type="button" data-hm-id="' + hmEscape(asset.id) + '" onclick="hmSelectAsset(\'' + type + '\',this.dataset.hmId)" ' +
+          (hmBusy ? 'disabled ' : '') +
+          'style="border:1px solid var(--border);border-radius:7px;padding:0.45rem 0.8rem;cursor:pointer;background:' + (selected ? '#e8f3ec' : '#fff') + ';">' +
+          (selected ? '✓ Selected' : 'Select for publishing') +
+        '</button>' +
+        (active
+          ? '<span style="font-size:0.78rem;color:#16834a;font-weight:700;padding:0.45rem 0;">Currently published</span>'
+          : '<button type="button" onclick="deleteHomepageAsset(\'' + type + '\',' + slot + ')" ' +
+              (hmBusy ? 'disabled ' : '') +
+              'style="border:1px solid #fca5a5;color:#dc2626;border-radius:7px;padding:0.45rem 0.8rem;cursor:pointer;background:#fff;">Delete</button>') +
+      '</div>';
+  } else {
+    actions =
+      '<div style="margin-top:0.75rem;">' +
+        '<label style="display:inline-block;border:1px solid var(--border);border-radius:7px;padding:0.55rem 0.8rem;cursor:pointer;font-size:0.85rem;">' +
+          '＋ Upload ' + title +
+          '<input type="file" accept="' + (type === 'video' ? 'video/mp4,.mp4' : 'image/jpeg,image/png,image/webp') + '" ' +
+            (hmBusy ? 'disabled ' : '') +
+            'style="display:none" onchange="uploadHomepageAsset(\'' + type + '\',' + slot + ',this.files[0]);this.value=\'\';">' +
+        '</label>' +
+        '<p style="font-size:0.76rem;color:var(--text-m);margin-top:0.5rem;">' +
+          (type === 'video' ? 'MP4 only · Maximum 150 MB · Original quality retained' : 'JPEG, PNG or WebP · Converted to optimized WebP · Maximum 8 MB') +
+        '</p>' +
+      '</div>';
+  }
+
+  return '<div style="background:var(--surface,#fff);border:1px solid var(--border);border-radius:12px;padding:1rem;min-width:0;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">' +
+      '<strong>' + title + ' — Slot ' + slot + '</strong>' +
+      (active
+        ? '<span style="background:#e8f5ec;color:#16834a;border-radius:20px;padding:0.25rem 0.6rem;font-size:0.72rem;font-weight:700;">LIVE</span>'
+        : asset
+          ? '<span style="background:#f1f1f1;color:#555;border-radius:20px;padding:0.25rem 0.6rem;font-size:0.72rem;">Stored</span>'
+          : '<span style="background:#f1f1f1;color:#777;border-radius:20px;padding:0.25rem 0.6rem;font-size:0.72rem;">Empty</span>') +
+    '</div>' +
+    (preview || '<div style="height:130px;display:grid;place-items:center;background:#f7f7f7;border-radius:8px;margin-top:0.8rem;color:#888;font-size:0.85rem;">No asset uploaded</div>') +
+    (asset
+      ? '<div style="font-size:0.76rem;color:var(--text-m);overflow-wrap:anywhere;">' +
+          hmEscape(asset.filename) + '<br>' +
+          (Number(asset.file_size) / 1024 / 1024).toFixed(2) + ' MB' +
+        '</div>'
+      : '') +
+    actions +
+  '</div>';
+}
+
+function renderHomepageMedia() {
+  const videos = document.getElementById('hmVideoSlots');
+  const posters = document.getElementById('hmPosterSlots');
+
+  if (!videos || !posters) return;
+
+  videos.innerHTML = hmRenderSlot('video', 1) + hmRenderSlot('video', 2);
+  posters.innerHTML = hmRenderSlot('poster', 1) + hmRenderSlot('poster', 2);
+
+  const selectedVideo = hmFindAsset(hmSelectedVideo);
+  const selectedPoster = hmFindAsset(hmSelectedPoster);
+
+  document.getElementById('hmPublishSelection').innerHTML =
+    '<div style="font-size:0.85rem;">Video: <strong>' +
+    hmEscape(selectedVideo ? selectedVideo.filename : 'Not selected') +
+    '</strong></div>' +
+    '<div style="font-size:0.85rem;">Poster: <strong>' +
+    hmEscape(selectedPoster ? selectedPoster.filename : 'Not selected') +
+    '</strong></div>';
+
+  const publishButton = document.getElementById('hmPublishBtn');
+  publishButton.disabled = hmBusy || !selectedVideo || !selectedPoster;
+  publishButton.style.opacity = publishButton.disabled ? '0.5' : '1';
+  publishButton.style.cursor = publishButton.disabled ? 'not-allowed' : 'pointer';
+}
+
+function hmSelectAsset(type, id) {
+  if (hmBusy) return;
+  if (type === 'video') {
+    hmSelectedVideo = id;
+  } else {
+    hmSelectedPoster = id;
+  }
+  renderHomepageMedia();
+}
+
+async function uploadHomepageAsset(type, slot, file) {
+  if (!file || hmBusy) return;
+
+  const isVideo = type === 'video';
+
+  if (isVideo && file.type !== 'video/mp4' && !file.name.toLowerCase().endsWith('.mp4')) {
+    hmSetStatus('Please select an MP4 video.', true);
+    return;
+  }
+
+  if (!isVideo && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    hmSetStatus('Please select a JPEG, PNG or WebP poster.', true);
+    return;
+  }
+
+  hmBusy = true;
+  ++hmLoadSeq;
+  renderHomepageMedia();
+  hmSetStatus('Uploading and processing ' + file.name + '...');
+
+  try {
+    const form = new FormData();
+    form.append(isVideo ? 'video' : 'poster', file);
+
+    const result = await hmRequest(
+      '/' + (isVideo ? 'video' : 'poster') + '?slot=' + slot,
+      { method: 'POST', body: form }
+    );
+
+    if (isVideo) {
+      hmSelectedVideo = result.asset.id;
+    } else {
+      hmSelectedPoster = result.asset.id;
+    }
+
+    if (await loadHomepageMedia()) {
+      hmSetStatus('Upload complete. Preview the asset, then publish the pair when ready.');
+    }
+  } catch (err) {
+    hmSetStatus(err.message || 'Upload failed.', true);
+  } finally {
+    hmBusy = false;
+    renderHomepageMedia();
+  }
+}
+
+async function publishHomepageMedia() {
+  if (hmBusy || !hmSelectedVideo || !hmSelectedPoster) return;
+
+  if (!confirm('Publish this video and poster together on the live homepage?')) {
+    return;
+  }
+
+  hmBusy = true;
+  ++hmLoadSeq;
+  renderHomepageMedia();
+
+  const status = document.getElementById('hmPublishStatus');
+  status.textContent = 'Publishing...';
+
+  try {
+    await hmRequest('/publish', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        videoId: hmSelectedVideo,
+        posterId: hmSelectedPoster
+      })
+    });
+
+    hmActive.videoId = hmSelectedVideo;
+    hmActive.posterId = hmSelectedPoster;
+
+    status.textContent = 'Published successfully.';
+    await loadHomepageMedia();
+  } catch (err) {
+    status.textContent = err.message || 'Publishing failed.';
+  } finally {
+    hmBusy = false;
+    renderHomepageMedia();
+  }
+}
+
+async function deleteHomepageAsset(type, slot) {
+  if (hmBusy) return;
+
+  if (!confirm('Delete this unused homepage asset? This cannot be undone.')) {
+    return;
+  }
+
+  hmBusy = true;
+  ++hmLoadSeq;
+  renderHomepageMedia();
+  hmSetStatus('Deleting asset...');
+
+  try {
+    await hmRequest('/' + type + '/' + slot, {
+      method: 'DELETE'
+    });
+
+    if (type === 'video') hmSelectedVideo = null;
+    else hmSelectedPoster = null;
+
+    if (await loadHomepageMedia()) {
+      hmSetStatus('Unused asset deleted.');
+    }
+  } catch (err) {
+    hmSetStatus(err.message || 'Could not delete asset.', true);
+  } finally {
+    hmBusy = false;
+    renderHomepageMedia();
+  }
 }
 </script>
 

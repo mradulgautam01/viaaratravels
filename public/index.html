@@ -1,10 +1,27 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Viaara · You Go, We Plan</title>
-  <link rel="icon" type="image/png" href="/media/viaara-logo.png">
+  <title>Viaara | Curated Group Trips &amp; Travel Experiences</title>
+  <meta name="description" content="Discover curated group trips, weekend getaways, and custom travel experiences across India and beyond. Viaara handles every detail, from planning to your return.">
+  <link rel="canonical" href="https://viaaratravels.com/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#00834b">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Viaara">
+  <meta property="og:title" content="Viaara | Curated Group Trips &amp; Travel Experiences">
+  <meta property="og:description" content="Discover curated group trips, weekend getaways, and custom travel experiences across India and beyond. Viaara handles every detail, from planning to your return.">
+  <meta property="og:url" content="https://viaaratravels.com/">
+  <meta property="og:image" content="https://viaaratravels.com/media/viaara-logo-new.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Viaara | Curated Group Trips &amp; Travel Experiences">
+  <meta name="twitter:description" content="Discover curated group trips, weekend getaways, and custom travel experiences across India and beyond. Viaara handles every detail, from planning to your return.">
   <script src="/trip-ui.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -248,6 +265,12 @@
       pointer-events: none;
     }
 
+    /* Hide the video element on tablet and mobile; show poster only. */
+    @media (max-width: 1100px) {
+      .hero-video {
+        display: none;
+      }
+    }
     /* Reserve the final video crop before playback to prevent CLS */
     @media (min-width: 1101px) {
       .hero-video {
@@ -518,7 +541,7 @@
     .itin-num{position:absolute;left:-2.5rem;width:32px;height:32px;background:#c0675a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.875rem;}
     .itin-day-label{font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#c0675a;margin-bottom:0.5rem;}
     .itin-activity{font-size:0.875rem;color:#444;padding:0.25rem 0;display:flex;align-items:baseline;gap:0.5rem;}
-    .itin-activity::before{content:"•";color:#c0675a;flex-shrink:0;}
+    .itin-activity::before{content:"â€¢";color:#c0675a;flex-shrink:0;}
     /* what's included */
     .included-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.625rem;}
     .included-item{display:flex;align-items:center;gap:0.5rem;background:var(--green-tint);border:1px solid #d6ebe0;border-radius:var(--r-sm);padding:0.625rem 0.75rem;font-size:0.8125rem;color:#0f1311;}
@@ -586,7 +609,7 @@
     }
 
   
-/* ── TESTIMONIALS ── */
+/* â”€â”€ TESTIMONIALS â”€â”€ */
 .testimonials{padding:var(--section-y) 0;background:var(--bg2);overflow:hidden;}
 .rate-us-strip{background:var(--green);padding:clamp(40px,5vw,64px) var(--page-gutter);}
 .rate-us-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1.25rem;flex-wrap:wrap;}
@@ -903,6 +926,15 @@
     }
 
     </style>
+<!-- Google Analytics 4 - Viaara Travels -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CT46CD4PQ9"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CT46CD4PQ9');
+</script>
+<!-- End Google Analytics 4 -->
 </head>
 <body>
 
@@ -948,7 +980,7 @@ function closeMobMenu(){document.getElementById('mobDrawer').classList.remove('o
          muted autoplay loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
   <div class="hero-overlay"></div>
   <div class="hero-content">
-    <h1 class="hero-headline">Find Your Next Adventure. We’ll Handle the Rest.</h1>
+    <h1 class="hero-headline">Find Your Next Adventure. Weâ€™ll Handle the Rest.</h1>
     <p class="hero-sub">Curated journeys, fully managed from start to finish.</p>
     <div class="hero-actions">
       <a href="#" class="btn-fill" onclick="event.preventDefault();openEnq()">
@@ -970,19 +1002,63 @@ function closeMobMenu(){document.getElementById('mobDrawer').classList.remove('o
 (function(){
   var v = document.getElementById('heroVideo');
   if(!v) return;
+
+  var fallbackVideo = '/media/hero-varanasi.mp4';
+  var fallbackPoster = '/media/optimized/hero-poster.webp';
+
   var wideEnough = window.matchMedia('(min-width:1101px)').matches;
   var wantsMotion = !window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  // Phones and reduced-motion users keep the poster and download nothing.
-  if(!wideEnough || !wantsMotion) return;
-  v.addEventListener('playing', function(){ v.classList.add('hero-video-playing'); });
-  v.addEventListener('emptied', function(){ v.classList.remove('hero-video-playing'); });
-  v.addEventListener('error', function(){ v.classList.remove('hero-video-playing'); });
-  v.src = '/media/hero-varanasi.mp4';
-  v.muted = true;                       // belt and braces: some browsers
-  v.play().catch(function(){            // ignore the attribute
-    v.removeAttribute('src');           // autoplay refused - fall back to poster
+
+  function applyMedia(videoUrl, posterUrl) {
+    var poster = posterUrl || fallbackPoster;
+    var video = videoUrl || fallbackVideo;
+
+    // Update the visible hero background and video poster.
+    var heroBg = document.querySelector('.hero-bg');
+    if(heroBg) {
+      heroBg.style.backgroundImage = 'url("' + poster + '")';
+    }
+
+    v.poster = poster;
+
+    // Phones, tablets and reduced-motion users download no video.
+    if(!wideEnough || !wantsMotion) return;
+
+    v.addEventListener('playing', function(){
+      v.classList.add('hero-video-playing');
+    });
+
+    v.addEventListener('emptied', function(){
+      v.classList.remove('hero-video-playing');
+    });
+
+    v.addEventListener('error', function(){
+      v.classList.remove('hero-video-playing');
+    });
+
+    v.muted = true;
+    v.src = video;
     v.load();
-  });
+
+    v.play().catch(function(){
+      v.removeAttribute('src');
+      v.load();
+    });
+  }
+
+  // Fetch the currently published homepage video/poster pair.
+  fetch('/api/homepage-media/public', { cache: 'no-store' })
+    .then(function(response){
+      if(!response.ok) throw new Error('Homepage media unavailable');
+      return response.json();
+    })
+    .then(function(data){
+      applyMedia(data.videoUrl, data.posterUrl);
+    })
+    .catch(function(err){
+      console.warn('[Viaara] Homepage media unavailable:', err);
+      applyMedia(fallbackVideo, fallbackPoster);
+    });
 })();
 </script>
 
@@ -1049,7 +1125,7 @@ function closeMobMenu(){document.getElementById('mobDrawer').classList.remove('o
   </div>
   <div class="cant-pick-overlay"></div>
   <div class="cant-pick-content fade-up">
-    <h2 class="heading-section heading-section--light">Can’t Pick a Place?</h2>
+    <h2 class="heading-section heading-section--light">Canâ€™t Pick a Place?</h2>
     <p>We are here for you.</p>
     <a href="#" class="btn-expert" onclick="event.preventDefault();openEnq()">Talk to a Destination Expert</a>
   </div>
@@ -1084,8 +1160,8 @@ function closeMobMenu(){document.getElementById('mobDrawer').classList.remove('o
   <div class="footer-grid">
     <div class="footer-brand">
       <img src="/media/viaara-logo.png" alt="Viaara" style="height:52px;width:52px;object-fit:cover;border-radius:50%;">
-      <p class="footer-brand-desc">You go, we plan. Viaara designs and manages custom travel experiences — end to end — so you can focus on the journey.</p>
-      <button onclick="openEnq()" class="btn-fill" style="margin-top:1.25rem">Send us an Enquiry →</button>
+      <p class="footer-brand-desc">You go, we plan. Viaara designs and manages custom travel experiences â€” end to end â€” so you can focus on the journey.</p>
+      <button onclick="openEnq()" class="btn-fill" style="margin-top:1.25rem">Send us an Enquiry â†’</button>
     </div>
     <div class="footer-col">
       <h4>Explore</h4>
@@ -1153,7 +1229,7 @@ function closeMobMenu(){document.getElementById('mobDrawer').classList.remove('o
   </div>
   <div class="footer-bottom">
     <div class="footer-copyright">
-      <p>© 2026 Viaara. All rights reserved.</p>
+      <p>Â© 2026 Viaara. All rights reserved.</p>
       <p><span class="footer-managed-label">Managed by</span> <span class="footer-managed-name">TP Global Travels LLP</span></p>
     </div>
     <div class="footer-partner">
@@ -1202,9 +1278,9 @@ function closeMobMenu(){document.getElementById('mobDrawer').classList.remove('o
     <div class="modal-header">
       <div class="modal-title-block">
         <div class="modal-title" id="mTitle">Trip Title</div>
-        <div class="modal-meta" id="mMeta">Location · 6D · Next: 28 Oct</div>
+        <div class="modal-meta" id="mMeta">Location Â· 6D Â· Next: 28 Oct</div>
       </div>
-      <button class="modal-close" onclick="closeModal()">✕</button>
+      <button class="modal-close" onclick="closeModal()">âœ•</button>
     </div>
 
     <div class="modal-body">
@@ -1223,7 +1299,7 @@ function closeMobMenu(){document.getElementById('mobDrawer').classList.remove('o
         <div class="price-card">
           <div class="price-card-top">
             <div class="price-label">Starting Price</div>
-            <div class="price-amount" id="mPrice">₹31,499 <span>/person</span></div>
+            <div class="price-amount" id="mPrice">â‚¹31,499 <span>/person</span></div>
           </div>
           <div class="price-meta-row">
             <div class="price-meta-item">
@@ -1257,13 +1333,18 @@ function closeMobMenu(){document.getElementById('mobDrawer').classList.remove('o
 
     <!-- Itinerary -->
     <div class="modal-section">
-      <div class="modal-section-title">🗓️ Itinerary <span class="badge" id="mItinCount">5</span></div>
+      <div class="modal-section-title">ðŸ—“ï¸ Itinerary <span class="badge" id="mItinCount">5</span></div>
       <div class="itinerary-list" id="mItinerary"></div>
+      <div id="mItineraryPdfLink" style="display:none;text-align:right;margin-top:0.75rem;">
+        <a id="mItineraryPdfAnchor" style="color:#2563eb;text-decoration:underline;font-size:0.875rem;font-weight:500;">
+          Download detailed itinerary <span style="color:#dc2626;font-size:0.7rem;font-weight:700;">PDF</span>
+        </a>
+      </div>
     </div>
 
     <!-- What's included -->
     <div class="modal-section">
-      <div class="modal-section-title">✓ What’s included <span class="badge" id="mInclCount">8</span></div>
+      <div class="modal-section-title">âœ“ Whatâ€™s included <span class="badge" id="mInclCount">8</span></div>
       <div class="included-grid" id="mIncluded"></div>
     </div>
 
@@ -1274,7 +1355,7 @@ function closeMobMenu(){document.getElementById('mobDrawer').classList.remove('o
 
     <!-- Upcoming dates -->
     <div class="modal-section">
-      <div class="modal-section-title">🗓️ Upcoming dates <span class="badge" id="mDatesCount">7</span></div>
+      <div class="modal-section-title">ðŸ—“ï¸ Upcoming dates <span class="badge" id="mDatesCount">7</span></div>
       <div class="dates-row" id="mDates"></div>
     </div>
 
@@ -1298,7 +1379,7 @@ function closeMobMenu(){document.getElementById('mobDrawer').classList.remove('o
 
 // ===== TRIP DATA =====
 
-// ── Load trips from API ──
+// â”€â”€ Load trips from API â”€â”€
 function buildTripsObj(arr){
   const obj = {};
   (arr||[]).forEach(t=>{ if(t.id) obj[t.id] = t; });
@@ -1335,7 +1416,7 @@ async function loadPublicTrips(){
 const TRIPS_DEFAULT = {
   meghalaya:{
     title:"Meghalaya: Living Roots & Crystal Waters",
-    location:"Meghalaya",duration:"6D / 5N",nextDate:"28 Oct",price:"₹31,499",
+    location:"Meghalaya",duration:"6D / 5N",nextDate:"28 Oct",price:"â‚¹31,499",
     images:[
       "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&w=900&q=80",
       "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&w=900&q=80",
@@ -1343,19 +1424,19 @@ const TRIPS_DEFAULT = {
     ],
     itinerary:[
       {day:1,activities:["Fly to Guwahati, transfer to Shillong","Check-in, evening walk at Police Bazar","Welcome dinner with the group"]},
-      {day:2,activities:["Drive to Cherapunjee (Sohra)","Visit Nohkalikai Falls — India’s tallest plunge waterfall","Explore Seven Sisters Falls","Evening rain-walk if season permits"]},
+      {day:2,activities:["Drive to Cherapunjee (Sohra)","Visit Nohkalikai Falls â€” Indiaâ€™s tallest plunge waterfall","Explore Seven Sisters Falls","Evening rain-walk if season permits"]},
       {day:3,activities:["Hike to Mawsmai cave system","Double-decker living root bridge trek (Nongriat village)","Swimming at natural rock pools","Back to Shillong for overnight stay"]},
-      {day:4,activities:["Early morning drive to Dawki","Boat ride on Umngot river — clearest water in India","Drive along Bangladesh border","Sunset at Shnongpdeng"]},
-      {day:5,activities:["Explore Mawlynnong — Asia’s cleanest village","Drive back to Guwahati","Group dinner & farewell evening"]},
+      {day:4,activities:["Early morning drive to Dawki","Boat ride on Umngot river â€” clearest water in India","Drive along Bangladesh border","Sunset at Shnongpdeng"]},
+      {day:5,activities:["Explore Mawlynnong â€” Asiaâ€™s cleanest village","Drive back to Guwahati","Group dinner & farewell evening"]},
       {day:6,activities:["Morning flight back home","Arrive with beautiful memories"]}
     ],
     included:["AC transportation throughout","Accommodation (sharing basis)","Breakfast & Dinner daily","All sightseeing as mentioned","Boat ride at Dawki","Trek guide for root bridge","Experienced Trip Captain","Toll & parking charges"],
-    tags:["🌿 nature","🚶 trekking","📸 photography","🌊 waterfalls","☁️ offbeat","🤝 group"],
+    tags:["ðŸŒ¿ nature","ðŸš¶ trekking","ðŸ“¸ photography","ðŸŒŠ waterfalls","â˜ï¸ offbeat","ðŸ¤ group"],
     dates:["Thu, 28 Oct","Thu, 04 Nov","Thu, 11 Nov","Thu, 25 Nov","Thu, 02 Dec","Thu, 16 Dec","Thu, 23 Dec"]
   },
   goa:{
-    title:"Goa – Gokarna: Coast to Coast",
-    location:"Goa & Gokarna",duration:"6D / 5N",nextDate:"28 Oct",price:"₹36,999",
+    title:"Goa â€“ Gokarna: Coast to Coast",
+    location:"Goa & Gokarna",duration:"6D / 5N",nextDate:"28 Oct",price:"â‚¹36,999",
     images:[
       "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&w=900&q=80",
       "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&w=900&q=80",
@@ -1364,18 +1445,18 @@ const TRIPS_DEFAULT = {
     itinerary:[
       {day:1,activities:["Fly to Goa, check-in near Calangute","Sundowner yacht cruise along Goa coast","Group dinner at a beachside shack"]},
       {day:2,activities:["Morning kayak session at Chapora river","Explore old Goa churches & heritage","Evening at Anjuna flea market","Nightlife experience (optional)"]},
-      {day:3,activities:["Drive to Gokarna (4 hrs)","Check-in at beach resort","Five-beach trek: Gokarna → Om → Half Moon → Paradise → Kudle"]},
+      {day:3,activities:["Drive to Gokarna (4 hrs)","Check-in at beach resort","Five-beach trek: Gokarna â†’ Om â†’ Half Moon â†’ Paradise â†’ Kudle"]},
       {day:4,activities:["Sunrise yoga on Om Beach","Mahabaleshwar temple visit","Stand-up paddleboarding","Bonfire evening on the beach"]},
       {day:5,activities:["Waterfalls detour: Yana Caves","Lunch at local toddy shop","Drive back to Goa airport"]},
       {day:6,activities:["Morning flight back home","Arrive refreshed and salt-kissed"]}
     ],
     included:["AC transportation","Accommodation (sharing)","Daily breakfast & dinner","Yacht sunset cruise","Kayaking session","Beach trek with guide","Trip captain throughout","Gokarna resort stay"],
-    tags:["🌊 beach","⚓ yacht","🏄 surfing","🌄 sunset","🎉 social","🚶 trek"],
+    tags:["ðŸŒŠ beach","âš“ yacht","ðŸ„ surfing","ðŸŒ„ sunset","ðŸŽ‰ social","ðŸš¶ trek"],
     dates:["Thu, 28 Oct","Thu, 11 Nov","Thu, 25 Nov","Thu, 09 Dec","Thu, 23 Dec","Thu, 06 Jan","Thu, 20 Jan"]
   },
   udaipur:{
     title:"Udaipur: The City of Lakes",
-    location:"Udaipur, Rajasthan",duration:"3D / 2N",nextDate:"30 Oct",price:"₹20,499",
+    location:"Udaipur, Rajasthan",duration:"3D / 2N",nextDate:"30 Oct",price:"â‚¹20,499",
     images:[
       "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&w=900&q=80",
       "https://images.unsplash.com/photo-1477587458883-47145ed31736?auto=format&w=900&q=80",
@@ -1387,12 +1468,12 @@ const TRIPS_DEFAULT = {
       {day:3,activities:["Saheliyon ki Bari gardens","Fateh Sagar Lake morning walk","Local market shopping","Afternoon departure"]}
     ],
     included:["AC transportation","Accommodation (sharing)","Breakfast both mornings","Lake Pichola boat ride","City Palace entry","Sightseeing as mentioned","Trip Captain","Toll & parking charges"],
-    tags:["🏰 heritage","🛶 lake","👑 royal","🎨 art","☀️ weekend","✌️ relaxed"],
+    tags:["ðŸ° heritage","ðŸ›¶ lake","ðŸ‘‘ royal","ðŸŽ¨ art","â˜€ï¸ weekend","âœŒï¸ relaxed"],
     dates:["Thu, 30 Oct","Thu, 06 Nov","Thu, 13 Nov","Thu, 20 Nov","Thu, 04 Dec","Thu, 18 Dec","Thu, 01 Jan"]
   },
   japan:{
     title:"Japan: Neon, Temples & Cherry Blossoms",
-    location:"Tokyo · Kyoto · Osaka",duration:"10D / 9N",nextDate:"10 Feb",price:"₹1,64,999",
+    location:"Tokyo Â· Kyoto Â· Osaka",duration:"10D / 9N",nextDate:"10 Feb",price:"â‚¹1,64,999",
     images:[
       "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&w=900&q=80",
       "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&w=900&q=80",
@@ -1403,21 +1484,21 @@ const TRIPS_DEFAULT = {
       {day:1,activities:["Fly to Tokyo, check-in","Evening: Shinjuku night walk & Ramen dinner"]},
       {day:2,activities:["Asakusa & Senso-ji temple","Akihabara electronics district","Teamlab Borderless digital art museum"]},
       {day:3,activities:["Day trip to Nikko or Hakone","Mt. Fuji views (weather permitting)","Onsen experience at a ryokan"]},
-      {day:4,activities:["Bullet train (Shinkansen) to Kyoto","Fushimi Inari Shrine – 10,000 torii gates","Gion district evening walk"]},
-      {day:5,activities:["Arashiyama bamboo grove at dawn","Kinkaku-ji Golden Pavilion","Philosopher’s Path cherry blossom walk"]},
-      {day:6,activities:["Free morning in Kyoto","Afternoon Shinkansen to Osaka","Dotonbori food walk – takoyaki, okonomiyaki"]},
+      {day:4,activities:["Bullet train (Shinkansen) to Kyoto","Fushimi Inari Shrine â€“ 10,000 torii gates","Gion district evening walk"]},
+      {day:5,activities:["Arashiyama bamboo grove at dawn","Kinkaku-ji Golden Pavilion","Philosopherâ€™s Path cherry blossom walk"]},
+      {day:6,activities:["Free morning in Kyoto","Afternoon Shinkansen to Osaka","Dotonbori food walk â€“ takoyaki, okonomiyaki"]},
       {day:7,activities:["Osaka Castle","Kuromon Ichiba market","Day trip to Nara (deer park & temples)"]},
-      {day:8,activities:["Free shopping day – Shinsaibashi","Group farewell dinner at izakaya"]},
+      {day:8,activities:["Free shopping day â€“ Shinsaibashi","Group farewell dinner at izakaya"]},
       {day:9,activities:["Travel to Osaka Kansai airport","Overnight flight back"]},
       {day:10,activities:["Arrive home with a suitcase full of snacks and memories"]}
     ],
     included:["International flights (group booking)","All domestic Shinkansen passes","9 nights accommodation","Daily breakfast","Welcome & farewell dinner","All entry tickets","Japan travel SIM card","Experienced Trip Captain","Visa assistance"],
-    tags:["✈️ international","🌸 cherry blossom","🍜 food","🏯 temples","🚅 shinkansen","🎌 culture"],
+    tags:["âœˆï¸ international","ðŸŒ¸ cherry blossom","ðŸœ food","ðŸ¯ temples","ðŸš… shinkansen","ðŸŽŒ culture"],
     dates:["Wed, 10 Feb","Wed, 24 Feb","Wed, 10 Mar","Wed, 24 Mar","Wed, 07 Apr"]
   },
   kerala:{
     title:"Kerala: Backwaters, Tea & Cliffs",
-    location:"Alleppey · Munnar · Varkala",duration:"6D / 5N",nextDate:"01 Feb",price:"₹31,999",
+    location:"Alleppey Â· Munnar Â· Varkala",duration:"6D / 5N",nextDate:"01 Feb",price:"â‚¹31,999",
     images:[
       "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&w=900&q=80",
       "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&w=900&q=80",
@@ -1432,12 +1513,12 @@ const TRIPS_DEFAULT = {
       {day:6,activities:["Morning drive to Trivandrum","Afternoon flight back home"]}
     ],
     included:["AC transportation","Houseboat overnight stay","4 nights accommodation","Daily breakfast & dinner","Tea estate tour","All sightseeing","Trip captain","Toll & parking"],
-    tags:["🌿 backwaters","🏡 houseboat","☕ tea estates","🏖️ beach","🧘 wellness","🌅 sunset"],
+    tags:["ðŸŒ¿ backwaters","ðŸ¡ houseboat","â˜• tea estates","ðŸ–ï¸ beach","ðŸ§˜ wellness","ðŸŒ… sunset"],
     dates:["Mon, 01 Feb","Mon, 08 Feb","Mon, 15 Feb","Mon, 01 Mar","Mon, 15 Mar","Mon, 29 Mar"]
   },
   bali:{
     title:"Bali: Rice Terraces, Temples & Surf",
-    location:"Ubud · Seminyak · Nusa Penida",duration:"8D / 7N",nextDate:"05 Mar",price:"₹75,999",
+    location:"Ubud Â· Seminyak Â· Nusa Penida",duration:"8D / 7N",nextDate:"05 Mar",price:"â‚¹75,999",
     images:[
       "https://images.unsplash.com/photo-1504214208698-ea1916a2195a?auto=format&w=900&q=80",
       "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&w=900&q=80",
@@ -1447,19 +1528,19 @@ const TRIPS_DEFAULT = {
       {day:1,activities:["Fly to Denpasar, transfer to Ubud","Welcome dinner with traditional Kecak dance"]},
       {day:2,activities:["Tegalalang rice terraces at sunrise","Tirta Empul holy spring temple","Ubud Monkey Forest","Cooking class: Balinese cuisine"]},
       {day:3,activities:["Mount Batur volcano sunrise trek (4am start)","Soak in natural hot springs","Afternoon to Seminyak"]},
-      {day:4,activities:["Full-day Nusa Penida island trip by speedboat","Kelingking cliff viewpoint","Crystal Bay snorkeling","Angel’s Billabong & Broken Beach"]},
+      {day:4,activities:["Full-day Nusa Penida island trip by speedboat","Kelingking cliff viewpoint","Crystal Bay snorkeling","Angelâ€™s Billabong & Broken Beach"]},
       {day:5,activities:["Seminyak beach day","Surf lesson for beginners","Sunset at Tanah Lot temple"]},
       {day:6,activities:["Free day: spa, shopping, or optional activities","Group farewell dinner at beach club"]},
       {day:7,activities:["Drive to airport","Late night / overnight flight back"]},
       {day:8,activities:["Arrive home tanned and recharged"]}
     ],
     included:["International flights (group)","7 nights accommodation","Daily breakfast","Welcome & farewell dinners","Nusa Penida day trip","Volcano trek","Cooking class","Surfing lesson","Visa on arrival assistance","Trip Captain"],
-    tags:["✈️ international","🌊 surf","🏯 temples","🌾 rice terraces","🤿 snorkeling","🧘 wellness"],
+    tags:["âœˆï¸ international","ðŸŒŠ surf","ðŸ¯ temples","ðŸŒ¾ rice terraces","ðŸ¤¿ snorkeling","ðŸ§˜ wellness"],
     dates:["Thu, 05 Mar","Thu, 19 Mar","Thu, 02 Apr","Thu, 16 Apr","Thu, 30 Apr","Thu, 14 May"]
   }
 };
 
-// In-memory trip store — populated from API on load
+// In-memory trip store â€” populated from API on load
 let _tripsArray = [];
 let TRIPS = {};
 
@@ -1525,6 +1606,19 @@ function openTripModal(id) {
   ).join('');
   document.getElementById('mItinCount').textContent = t.itinerary.length;
 
+  // Detailed itinerary PDF (optional)
+  const pdfWrap = document.getElementById('mItineraryPdfLink');
+  const pdfAnchor = document.getElementById('mItineraryPdfAnchor');
+  if (t.itineraryPdfUrl) {
+    pdfAnchor.href = t.itineraryPdfUrl;
+    pdfAnchor.download = t.itineraryPdfName || 'detailed-itinerary.pdf';
+    pdfWrap.style.display = 'block';
+  } else {
+    pdfAnchor.removeAttribute('href');
+    pdfAnchor.removeAttribute('download');
+    pdfWrap.style.display = 'none';
+  }
+
   // included
   const incl = document.getElementById('mIncluded');
   incl.innerHTML = t.included.map(item =>
@@ -1540,7 +1634,7 @@ function openTripModal(id) {
   // dates
   const datesEl = document.getElementById('mDates');
   datesEl.innerHTML = t.dates.map((d,i) =>
-    `<span class="date-chip ${i===0?'first selected':''}" onclick="selectModalDate(this)"">🗓️ ${d}</span>`
+    `<span class="date-chip ${i===0?'first selected':''}" onclick="selectModalDate(this)"">ðŸ—“ï¸ ${d}</span>`
   ).join('');
   document.getElementById('mDatesCount').textContent = t.dates.length;
 
@@ -1580,7 +1674,7 @@ async function submitInquiry(){
   if(currentModalTripId!==null&&currentModalTripId!==undefined)payload.tripId=String(currentModalTripId);
   const originalLabel=btn.textContent;
   btn.disabled=true;
-  btn.textContent='Sending…';
+  btn.textContent='Sendingâ€¦';
   msgEl.style.display='none';
   const res=await postLead(payload);
   if(!res.ok){
@@ -1591,7 +1685,7 @@ async function submitInquiry(){
     return;
   }
   trackAnalytics(currentModalTripId,'click');
-  btn.textContent='✓ Sent!';
+  btn.textContent='âœ“ Sent!';
   btn.style.background='#1f7a4a';
   btn.disabled=true;
   msgEl.style.cssText='display:block;background:#f0fdf4;color:#1f7a4a;font-size:0.85rem;text-align:center;padding:0.5rem;border-radius:var(--r-sm);margin-bottom:0.5rem;';
@@ -1620,7 +1714,7 @@ function slideCarousel(dir) {
 document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
 
 
-/* ── SPECIALS (driven by API) ── */
+/* â”€â”€ SPECIALS (driven by API) â”€â”€ */
 function renderSpecials(){
   const grid = document.getElementById('specialsGrid');
   const section = document.getElementById('trips');
@@ -1638,26 +1732,26 @@ function renderSpecials(){
   let isUpcomingFallback = false;
 
   if(liveTrips.length === 0){
-    // No published trips — hide section entirely. Admin inventory is the only source.
+    // No published trips â€” hide section entirely. Admin inventory is the only source.
     return;
   } else {
-    // Live admin trips exist — prefer those marked special
+    // Live admin trips exist â€” prefer those marked special
     specials = liveTrips.filter(t => t.special);
     if(specials.length){
-      specials = specials.slice(0, 6); // up to 6 — fills two rows of three
+      specials = specials.slice(0, 6); // up to 6 â€” fills two rows of three
     } else {
-      // No specials — fall back to all live trips
+      // No specials â€” fall back to all live trips
       specials = liveTrips;
       isUpcomingFallback = true;
     }
   }
 
-  if(!specials.length){ return; } // truly nothing — section stays hidden
+  if(!specials.length){ return; } // truly nothing â€” section stays hidden
 
   // Label the section appropriately
   if(isUpcomingFallback){
     if(heading) heading.textContent = 'Upcoming Trips';
-    if(subheading) subheading.textContent = 'All our upcoming experiences — pick your next adventure.';
+    if(subheading) subheading.textContent = 'All our upcoming experiences â€” pick your next adventure.';
   } else {
     if(heading) heading.textContent = 'Specials';
     if(subheading) subheading.textContent = 'Pick the trip. Leave the rest to us.';
@@ -1674,10 +1768,10 @@ function renderSpecials(){
   }
   function shortName(t){
     // Use first word/part before colon or dash
-    return t.title.split(/[:\-–]/)[0].trim();
+    return t.title.split(/[:\-â€“]/)[0].trim();
   }
 
-  if(section) section.style.display = ''; // cards exist — reveal section
+  if(section) section.style.display = ''; // cards exist â€” reveal section
   grid.innerHTML = specials.map(t => {
     const img = (t.images && t.images[0]) ||
       'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&w=700&q=75';
@@ -1733,7 +1827,7 @@ function renderSpecials(){
 
         <button class="trip-view-btn"
           onclick="event.stopPropagation();openTripModal(${tripId})">
-          View Trip &nbsp; ›
+          View Trip &nbsp; â€º
         </button>
 
       </div>
@@ -1782,7 +1876,7 @@ function renderSpecials(){
     <div class="bk-head">
       <div class="bk-head-text">
         <h3 id="bkTripName">Book your trip</h3>
-        <p id="bkTripSub">Fill in your details and we’ll confirm your spot</p>
+        <p id="bkTripSub">Fill in your details and weâ€™ll confirm your spot</p>
       </div>
       <div style="display:flex;align-items:center;gap:0.75rem;">
         <div class="bk-head-price" id="bkTripPrice"></div>
@@ -1800,7 +1894,7 @@ function renderSpecials(){
     <div class="enq-modal-head">
       <div>
         <h3>Enquire Now</h3>
-        <p>We’ll get back to you within 24 hours</p>
+        <p>Weâ€™ll get back to you within 24 hours</p>
       </div>
       <button class="enq-close" onclick="closeEnq()">&#10005;</button>
     </div>
@@ -1817,7 +1911,7 @@ function buildTripOptions(selected){
     const sel=(selected&&t.title===selected)?'selected':'';
     opts+=`<option value="${t.title.replace(/"/g,'&quot;')}" ${sel}>${t.title}</option>`;
   });
-  opts+='<option value="Not sure yet"'+(selected==='Not sure yet'?' selected':'')+'>Not sure yet — help me choose</option>';
+  opts+='<option value="Not sure yet"'+(selected==='Not sure yet'?' selected':'')+'>Not sure yet â€” help me choose</option>';
   return opts;
 }
 function openEnq(tripTitle){
@@ -1833,9 +1927,9 @@ function buildEnqForm(selected){
         <div class="enq-field"><label>Phone</label><input type="tel" placeholder="+91 XXXXX XXXXX" required></div>
       </div>
       <div class="enq-field"><label>Email</label><input type="email" placeholder="you@email.com"></div>
-      <div class="enq-field"><label>Trip of Interest</label><select>${buildTripOptions(selected)}</select></div>
+      <div class="enq-field"><label>Trip of Interest</label><select id="enqTrip" required>${buildTripOptions(selected)}</select></div>
       <div class="enq-field"><label>Message</label><textarea placeholder="Tell us about your travel plans, group size, dates..."></textarea></div>
-      <button type="submit" class="enq-submit">Send Enquiry →</button>
+      <button type="submit" class="enq-submit">Send Enquiry â†’</button>
     </form>`;
 }
 function closeEnq(){
@@ -1867,7 +1961,7 @@ async function submitEnq(e){
   errEl.style.display='none';
   const originalLabel=btn.textContent;
   btn.disabled=true;
-  btn.textContent='Sending…';
+  btn.textContent='Sendingâ€¦';
   const res=await postLead(payload);
   if(!res.ok){
     btn.disabled=false;
@@ -1876,18 +1970,18 @@ async function submitEnq(e){
     errEl.style.display='block';
     return;
   }
-  document.getElementById('enqFormWrap').innerHTML=`<div class="enq-success"><div class="enq-success-icon">✅</div><h3>We’ve got your enquiry!</h3><p>Our team will reach out within 24 hours.<br>Meanwhile, feel free to browse our upcoming trips.</p></div>`;
+  document.getElementById('enqFormWrap').innerHTML=`<div class="enq-success"><div class="enq-success-icon">âœ…</div><h3>Weâ€™ve got your enquiry!</h3><p>Our team will reach out within 24 hours.<br>Meanwhile, feel free to browse our upcoming trips.</p></div>`;
 }
 </script>
 
 <script>
-/* ── DATE CHIP SELECTION IN TRIP MODAL ── */
+/* â”€â”€ DATE CHIP SELECTION IN TRIP MODAL â”€â”€ */
 function selectModalDate(el){
   document.querySelectorAll('#mDates .date-chip').forEach(c=>c.classList.remove('selected','first'));
   el.classList.add('selected','first');
 }
 
-/* ── BOOKING FLOW ── */
+/* â”€â”€ BOOKING FLOW â”€â”€ */
 let bkSelectedDate='';
 let bkRequestKey='';
 
@@ -1896,8 +1990,8 @@ function openTripWhatsApp(){
   if(!t){window.open('https://wa.me/918595919242','_blank');return;}
   // Grab selected date chip if any
   const selectedChip=document.querySelector('#mDates .date-chip.selected,.date-chip.first');
-  const date=selectedChip?selectedChip.textContent.replace('🗓️','').trim():'';
-  let msg=`Hi Viaara! 👋 I’m interested in the *${t.title}* trip`;
+  const date=selectedChip?selectedChip.textContent.replace('ðŸ—“ï¸','').trim():'';
+  let msg=`Hi Viaara! ðŸ‘‹ Iâ€™m interested in the *${t.title}* trip`;
   if(t.location) msg+=` to *${t.location}*`;
   if(date) msg+=` departing on *${date}*`;
   if(t.price) msg+=`. Starting from *${formatTripPrice(t.price)}*`;
@@ -1910,11 +2004,11 @@ function openBooking(){
   if(!t)return;
   // Get selected date from modal date chips
   const selectedChip=document.querySelector('#mDates .date-chip.selected,.date-chip.first');
-  bkSelectedDate=selectedChip?selectedChip.textContent.replace('🗓️','').trim():'';
+  bkSelectedDate=selectedChip?selectedChip.textContent.replace('ðŸ—“ï¸','').trim():'';
   bkRequestKey=crypto.randomUUID();
 
   document.getElementById('bkTripName').textContent=t.title||'Book your trip';
-  document.getElementById('bkTripSub').textContent=(t.location||'')+(t.duration?' · '+t.duration:'');
+  document.getElementById('bkTripSub').textContent=(t.location||'')+(t.duration?' Â· '+t.duration:'');
   document.getElementById('bkTripPrice').textContent=formatTripPrice(t.price);
   buildBkForm(t);
   document.getElementById('bkOverlay').classList.add('open');
@@ -1950,7 +2044,7 @@ function buildPaxBlocks(count){
   return html;
 }
 function syncPax1(){
-  // Mirror lead fields → Pax 1 in real time
+  // Mirror lead fields â†’ Pax 1 in real time
   const name=document.getElementById('bkName');
   const phone=document.getElementById('bkPhone');
   const email=document.getElementById('bkEmail');
@@ -1969,7 +2063,7 @@ function updatePaxBlocks(){
 }
 function buildBkForm(t){
   const dates=t.dates||[];
-  const dateChips=dates.map(d=>`<button type="button" class="bk-date-chip${d===bkSelectedDate||(!bkSelectedDate&&d===dates[0])?' active':''}" onclick="selectBkDate(this,'${d.replace(/'/g,"\\'")}')">🗓 ${d}</button>`).join('');
+  const dateChips=dates.map(d=>`<button type="button" class="bk-date-chip${d===bkSelectedDate||(!bkSelectedDate&&d===dates[0])?' active':''}" onclick="selectBkDate(this,'${d.replace(/'/g,"\\'")}')">ðŸ—“ ${d}</button>`).join('');
   document.getElementById('bkBody').innerHTML=`
     <form onsubmit="submitBooking(event)">
       <div class="bk-row">
@@ -1988,9 +2082,9 @@ function buildBkForm(t){
         <div class="bk-pax-section-title">Traveller Details</div>
         <div id="bkPaxWrap">${buildPaxBlocks(1)}</div>
       </div>
-      <button type="submit" class="bk-submit">Confirm Booking Request →</button>
+      <button type="submit" class="bk-submit">Confirm Booking Request â†’</button>
       <p id="bkSubmitError" role="alert" style="display:none;color:#b42318;margin-top:0.5rem;"></p>
-      <p class="bk-payment-note">🔒 No payment now — we’ll confirm your spot and share payment details. <span>Payment gateway coming soon.</span></p>
+      <p class="bk-payment-note">ðŸ”’ No payment now â€” weâ€™ll confirm your spot and share payment details. <span>Payment gateway coming soon.</span></p>
     </form>`;
 }
 
@@ -2070,7 +2164,7 @@ async function submitBooking(e){
     const response=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(booking)});
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||'Unable to submit your booking');
-    document.getElementById('bkBody').innerHTML='<div class="bk-success"><div class="bk-success-icon">🎉</div><h3>Booking request received!</h3><p>We’ll confirm your spot within 24 hours and reach out using the contact details provided.<br><br>Get ready for an incredible trip!</p></div>';
+    document.getElementById('bkBody').innerHTML='<div class="bk-success"><div class="bk-success-icon">ðŸŽ‰</div><h3>Booking request received!</h3><p>Weâ€™ll confirm your spot within 24 hours and reach out using the contact details provided.<br><br>Get ready for an incredible trip!</p></div>';
     setTimeout(closeBk,4000);
   }catch(err){
     console.error('Booking submission failed:',err);
@@ -2085,9 +2179,9 @@ async function submitBooking(e){
 <!-- BOOKING DISCARD CONFIRM -->
 <div id="bkConfirmOverlay" style="display:none;position:fixed;inset:0;z-index:9500;background:rgba(8,13,10,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:var(--r-lg);padding:2rem 1.75rem;max-width:360px;width:90%;box-shadow:var(--sh-pop);text-align:center;animation:enq-pop 0.18s var(--ease);">
-    <div style="font-size:2rem;margin-bottom:0.75rem;">✋</div>
+    <div style="font-size:2rem;margin-bottom:0.75rem;">âœ‹</div>
     <h3 style="font-size:1.1rem;font-weight:700;color:#0f1311;margin:0 0 0.5rem;">Leave booking?</h3>
-    <p style="font-size:0.875rem;color:var(--text-m);margin:0 0 1.5rem;line-height:1.5;">You’ve started filling in details. If you leave now, your progress will be lost.</p>
+    <p style="font-size:0.875rem;color:var(--text-m);margin:0 0 1.5rem;line-height:1.5;">Youâ€™ve started filling in details. If you leave now, your progress will be lost.</p>
     <div style="display:flex;gap:0.75rem;justify-content:center;">
       <button onclick="bkConfirmDiscard()" style="flex:1;padding:0.65rem 1rem;border-radius:var(--r-sm);border:1px solid var(--border-s);background:#fff;color:var(--text-m);font-size:0.875rem;font-weight:600;cursor:pointer;font-family:var(--font-ui);">Discard</button>
       <button onclick="bkConfirmContinue()" style="flex:1;padding:0.65rem 1rem;border-radius:var(--r-sm);border:1px solid var(--green);background:var(--green);color:#fff;font-size:0.875rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">Continue Booking</button>
@@ -2115,15 +2209,13 @@ async function submitBooking(e){
 
 <script>
 (function(){
-  var DEFAULTS=[
-    {id:1,name:"Priya S.",trip:"Meghalaya trip",quote:"The Meghalaya trip was life-changing — the root bridges, the people, the food. Viaara made every detail seamless. Didn’t have to think about a thing.",stars:5},
-    {id:2,name:"Rahul M.",trip:"Goa – Gokarna trip",quote:"First group trip I ever did and I was honestly nervous. The Viaara team made it so easy — Goa to Gokarna was just incredible. Can’t wait for the next one.",stars:5},
-    {id:3,name:"Ananya K.",trip:"Udaipur trip",quote:"Udaipur in 3 days felt surprisingly complete. Great curation, zero stress, and the rooftop dinner on Day 2 was something else. Already booked my next trip with Viaara.",stars:5},
-    {id:4,name:"Siddharth V.",trip:"Meghalaya trip",quote:"Never travelled in a group before — Viaara changed that. Everything was sorted, the vibe was great, and Meghalaya blew my mind. 10/10 would do it again.",stars:5},
-    {id:5,name:"Nisha T.",trip:"Goa – Gokarna trip",quote:"The sunset yacht cruise in Goa was worth the trip alone. Viaara handled everything — we just showed up and enjoyed. Already planning the next one.",stars:5}
-  ];
   var AVATAR_COLORS=["#1f7a4a","#2563eb","#9333ea","#d97706","#dc2626","#0891b2"];
-  function avatarColor(name){var i=name.charCodeAt(0)%AVATAR_COLORS.length;return AVATAR_COLORS[i];}
+
+  function avatarColor(name){
+    var i=name.charCodeAt(0)%AVATAR_COLORS.length;
+    return AVATAR_COLORS[i];
+  }
+
   function escapeReviewHtml(value){
     return String(value == null ? '' : value).replace(/[&<>"']/g,function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -2133,15 +2225,18 @@ async function submitBooking(e){
   function renderTestimonials(reviews){
     var track=document.getElementById('testimonialsTrack');
     if(!track)return;
-    var list=DEFAULTS.concat(reviews || []);
+
+    var list=Array.isArray(reviews) ? reviews : [];
     var all=list.concat(list);
+
     track.innerHTML=all.map(function(t){
       var rawName=t.name || 'Viaara traveller';
       var name=escapeReviewHtml(rawName);
       var trip=escapeReviewHtml(t.trip || 'Viaara trip');
       var quote=escapeReviewHtml(t.quote || '');
       var init=escapeReviewHtml(rawName.charAt(0).toUpperCase());
-      var stars='★'.repeat(Math.max(1,Math.min(5,Number(t.stars)||5)));
+      var stars='â˜…'.repeat(Math.max(1,Math.min(5,Number(t.stars)||5)));
+
       return '<div class="t-card">'+
         '<div style="display:flex;align-items:center;gap:1rem;">'+
           '<div class="t-avatar" style="background:'+avatarColor(rawName)+'">'+init+'</div>'+
@@ -2151,6 +2246,7 @@ async function submitBooking(e){
         '<p class="t-quote">&ldquo;'+quote+'&rdquo;</p>'+
       '</div>';
     }).join('');
+
     track.style.animation='none';
     track.offsetHeight;
     track.style.animation='';
@@ -2198,7 +2294,7 @@ async function submitBooking(e){
 <div class="rv-pub-overlay" id="rvPubOverlay" onclick="if(event.target===this)closeRvPub()">
   <div class="rv-pub-modal">
     <div class="rv-pub-head">
-      <div><h3>Share Your Experience</h3><p>Takes 30 seconds — means the world to us</p></div>
+      <div><h3>Share Your Experience</h3><p>Takes 30 seconds â€” means the world to us</p></div>
       <button class="rv-pub-close" onclick="closeRvPub()">&#10005;</button>
     </div>
     <div class="rv-pub-body" id="rvPubWrap">
@@ -2282,7 +2378,7 @@ async function submitPublicReview(e){
   }catch(err){
     alert(err.message || 'Unable to submit your review. Please try again.');
     button.disabled=false;
-    button.textContent='Submit Review →';
+    button.textContent='Submit Review â†’';
   }
 }
 </script>
