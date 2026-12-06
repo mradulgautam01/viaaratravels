@@ -54,6 +54,27 @@ function detectImageType(buf) {
   return null;
 }
 
+const MAX_PDF_SIZE = 10 * 1024 * 1024;
+
+class InvalidPdfError extends Error {}
+
+const uploadPdf = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: MAX_PDF_SIZE,
+    files: 1
+  },
+  fileFilter: (req, file, cb) => {
+    const hasPdfExtension = /\.pdf$/i.test(file.originalname);
+
+    if (file.mimetype === 'application/pdf' && hasPdfExtension) {
+      cb(null, true);
+    } else {
+      cb(new InvalidPdfError('Only PDF files are allowed'));
+    }
+  }
+});
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -220,6 +241,104 @@ router.post('/', handleUpload, async (req, res) => {
 
     res.status(500).json({
       error: 'Upload failed'
+    });
+  }
+});
+
+function handlePdfUpload(req, res, next) {
+  uploadPdf.single('pdf')(req, res, err => {
+    if (!err) return next();
+
+    if (err instanceof multer.MulterError) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(413).json({
+          error: 'PDF is too large (max 10 MB)'
+        });
+      }
+
+      return res.status(400).json({
+        error: 'Invalid PDF upload request'
+      });
+    }
+
+    if (err instanceof InvalidPdfError) {
+      return res.status(415).json({
+        error: 'Only PDF files are allowed'
+      });
+    }
+
+    console.error('[upload] PDF parsing failed:', err);
+    return res.status(400).json({
+      error: 'Invalid PDF upload request'
+    });
+  });
+}
+
+// POST /api/upload/itinerary-pdf
+router.post('/itinerary-pdf', handlePdfUpload, async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        error: 'No PDF file provided'
+      });
+    }
+
+    // Verify the actual file signature, not just its extension or MIME type.
+    if (req.file.buffer.length < 5 ||
+        req.file.buffer.toString('ascii', 0, 5) !== '%PDF-') {
+      return res.status(415).json({
+        error: 'File content is not a valid PDF'
+      });
+    }
+
+    const filename = `${uuidv4()}.pdf`;
+
+    const url = await storage.uploadItineraryPdf(
+      req.file.buffer,
+      filename,
+      req.file.originalname
+    );
+
+    console.info('[upload] Itinerary PDF uploaded:', {
+      filename: req.file.originalname,
+      size: req.file.size
+    });
+
+    return res.json({
+      url,
+      filename: req.file.originalname,
+      size: req.file.size
+    });
+
+  } catch (err) {
+    console.error('[upload] Itinerary PDF upload failed:', err);
+
+    return res.status(500).json({
+      error: 'PDF upload failed'
+    });
+  }
+});
+
+// DELETE /api/upload/itinerary-pdf
+router.delete('/itinerary-pdf', async (req, res) => {
+  try {
+    const { url } = req.body || {};
+
+    if (!url || typeof url !== 'string') {
+      return res.status(400).json({
+        error: 'url required'
+      });
+    }
+
+    await storage.deleteItineraryPdf(url);
+
+    return res.json({ ok: true });
+
+  } catch (err) {
+    console.error('[upload] Itinerary PDF delete failed:', err);
+
+    return res.status(400).json({
+      error: 'PDF delete failed'
     });
   }
 });

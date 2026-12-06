@@ -1,10 +1,27 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Upcoming Trips · Viaara</title>
-  <link rel="icon" type="image/png" href="/media/viaara-logo.png">
+  <title>Upcoming Group Trips &amp; Travel Experiences | Viaara</title>
+  <meta name="description" content="Explore Viaara's upcoming group trips and curated travel experiences. Discover destinations, detailed itineraries, dates, and trip information.">
+  <link rel="canonical" href="https://viaaratravels.com/upcoming-trips.html">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#00834b">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Viaara">
+  <meta property="og:title" content="Upcoming Group Trips &amp; Travel Experiences | Viaara">
+  <meta property="og:description" content="Explore Viaara's upcoming group trips and curated travel experiences. Discover destinations, detailed itineraries, dates, and trip information.">
+  <meta property="og:url" content="https://viaaratravels.com/upcoming-trips.html">
+  <meta property="og:image" content="https://viaaratravels.com/media/viaara-logo-new.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Upcoming Group Trips &amp; Travel Experiences | Viaara">
+  <meta name="twitter:description" content="Explore Viaara's upcoming group trips and curated travel experiences. Discover destinations, detailed itineraries, dates, and trip information.">
   <script src="/trip-ui.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +47,7 @@
     body{background:var(--bg);color:var(--text);font-family:var(--font-ui);font-weight:400;line-height:1.6;overflow-x:hidden;}
     h1,h2{color:var(--green);} h3{color:var(--text);}
 
-    /* NAV — always white on this page */
+    /* NAV â€” always white on this page */
     nav{
       position:sticky;top:0;z-index:200;
       background:rgba(255,255,255,0.97);backdrop-filter:blur(12px);
@@ -231,7 +248,7 @@
     .itin-num{position:absolute;left:-2.5rem;width:32px;height:32px;background:#c0675a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.875rem;}
     .itin-day-label{font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#c0675a;margin-bottom:0.5rem;}
     .itin-activity{font-size:0.875rem;color:#444;padding:0.25rem 0;display:flex;align-items:baseline;gap:0.5rem;}
-    .itin-activity::before{content:"•";color:#c0675a;flex-shrink:0;}
+    .itin-activity::before{content:"â€¢";color:#c0675a;flex-shrink:0;}
     /* what's included */
     .included-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.625rem;}
     .included-item{display:flex;align-items:center;gap:0.5rem;background:#f6fdf8;border:1px solid #ddf0e3;border-radius:0;padding:0.625rem 0.75rem;font-size:0.8125rem;color:#1a1a1a;}
@@ -679,12 +696,12 @@
     // Older records store the full destination list in subLocation.
     const fullList = String(trip.subLocation || '').trim();
     if (fullList) {
-      const first = fullList.split(/\s*(?:,|·|Â·|Ã‚Â·)\s*/)[0].trim();
+      const first = fullList.split(/\s*(?:,|\u00b7|\u00c2\u00b7)\s*/)[0].trim();
       if (first) return first;
     }
 
     // Final fallback for legacy records.
-    return String(trip.location || '').split(/\s*(?:,|·|Â·|Ã‚Â·)\s*/)[0].trim();
+    return String(trip.location || '').split(/\s*(?:,|\u00b7|\u00c2\u00b7)\s*/)[0].trim();
   }
 
   function selectPlace(place, el){
@@ -754,9 +771,9 @@
     <div class="modal-header">
       <div class="modal-title-block">
         <div class="modal-title" id="mTitle">Trip Title</div>
-        <div class="modal-meta" id="mMeta">Location · 6D · Next: 28 Oct</div>
+        <div class="modal-meta" id="mMeta">Location Â· 6D Â· Next: 28 Oct</div>
       </div>
-      <button class="modal-close" onclick="closeModal()">✕</button>
+      <button class="modal-close" onclick="closeModal()">âœ•</button>
     </div>
 
     <div class="modal-body">
@@ -775,7 +792,7 @@
         <div class="price-card">
           <div class="price-card-top">
             <div class="price-label">Starting Price</div>
-            <div class="price-amount" id="mPrice">₹31,499 <span>/person</span></div>
+            <div class="price-amount" id="mPrice">â‚¹31,499 <span>/person</span></div>
           </div>
           <div class="price-meta-row">
             <div class="price-meta-item">
@@ -809,13 +826,31 @@
 
     <!-- Itinerary -->
     <div class="modal-section">
-      <div class="modal-section-title">🗓️ Itinerary <span class="badge" id="mItinCount">5</span></div>
+      <div class="modal-section-title">ðŸ—“ï¸ Itinerary <span class="badge" id="mItinCount">5</span></div>
       <div class="itinerary-list" id="mItinerary"></div>
+      <div id="mItineraryPdfLink"
+           style="display:none;text-align:right;margin-top:0.75rem;">
+        <a id="mItineraryPdfAnchor"
+           href="#"
+           target="_blank"
+           rel="noopener"
+           style="display:inline-flex;align-items:center;gap:0.4rem;
+                  font-size:0.875rem;font-weight:500;
+                  color:#2563eb;text-decoration:underline;
+                  text-underline-offset:3px;cursor:pointer;
+                  transition:color 0.2s;"
+           onmouseover="this.style.color='#1d4ed8'"
+           onmouseout="this.style.color='#2563eb'">
+          <span style="color:#dc5555;font-size:0.8rem;font-weight:700;">PDF</span>
+          Download detailed itinerary
+          <span style="font-size:0.75rem;">â†—</span>
+        </a>
+      </div>
     </div>
 
     <!-- What's included -->
     <div class="modal-section">
-      <div class="modal-section-title">✓ What's included <span class="badge" id="mInclCount">8</span></div>
+      <div class="modal-section-title">âœ“ What's included <span class="badge" id="mInclCount">8</span></div>
       <div class="included-grid" id="mIncluded"></div>
     </div>
 
@@ -826,7 +861,7 @@
 
     <!-- Upcoming dates -->
     <div class="modal-section">
-      <div class="modal-section-title">🗓️ Upcoming dates <span class="badge" id="mDatesCount">7</span></div>
+      <div class="modal-section-title">ðŸ—“ï¸ Upcoming dates <span class="badge" id="mDatesCount">7</span></div>
       <div class="dates-row" id="mDates"></div>
     </div>
 
@@ -856,7 +891,7 @@ function bookCurrentTrip(){
 function openTripWhatsApp(){
   const trip=TRIPS[currentModalTripId];
   if(!trip)return;
-  let message=`Hi Viaara! 👋 I’m interested in the *${trip.title}* trip`;
+  let message=`Hi Viaara! ðŸ‘‹ Iâ€™m interested in the *${trip.title}* trip`;
   if(trip.location)message+=` to *${trip.location}*`;
   if(trip.dates&&trip.dates[0])message+=` departing on *${trip.dates[0]}*`;
   if(trip.price)message+=`. Starting from *${formatTripPrice(trip.price)}*`;
@@ -866,7 +901,7 @@ function openTripWhatsApp(){
 
 // ===== TRIP DATA =====
 
-// ── Load trips from API ──
+// â”€â”€ Load trips from API â”€â”€
 function buildTripsObj(arr){
   const obj = {};
   (arr||[]).forEach(t=>{ if(t.id) obj[t.id] = t; });
@@ -892,7 +927,7 @@ async function loadPublicTrips(){
 const TRIPS_DEFAULT = {
   meghalaya:{
     title:"Meghalaya: Living Roots & Crystal Waters",
-    location:"Meghalaya",duration:"6D / 5N",nextDate:"28 Oct",price:"₹31,499",
+    location:"Meghalaya",duration:"6D / 5N",nextDate:"28 Oct",price:"â‚¹31,499",
     images:[
       "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&w=900&q=80",
       "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&w=900&q=80",
@@ -900,19 +935,19 @@ const TRIPS_DEFAULT = {
     ],
     itinerary:[
       {day:1,activities:["Fly to Guwahati, transfer to Shillong","Check-in, evening walk at Police Bazar","Welcome dinner with the group"]},
-      {day:2,activities:["Drive to Cherapunjee (Sohra)","Visit Nohkalikai Falls — India's tallest plunge waterfall","Explore Seven Sisters Falls","Evening rain-walk if season permits"]},
+      {day:2,activities:["Drive to Cherapunjee (Sohra)","Visit Nohkalikai Falls â€” India's tallest plunge waterfall","Explore Seven Sisters Falls","Evening rain-walk if season permits"]},
       {day:3,activities:["Hike to Mawsmai cave system","Double-decker living root bridge trek (Nongriat village)","Swimming at natural rock pools","Back to Shillong for overnight stay"]},
-      {day:4,activities:["Early morning drive to Dawki","Boat ride on Umngot river — clearest water in India","Drive along Bangladesh border","Sunset at Shnongpdeng"]},
-      {day:5,activities:["Explore Mawlynnong — Asia's cleanest village","Drive back to Guwahati","Group dinner & farewell evening"]},
+      {day:4,activities:["Early morning drive to Dawki","Boat ride on Umngot river â€” clearest water in India","Drive along Bangladesh border","Sunset at Shnongpdeng"]},
+      {day:5,activities:["Explore Mawlynnong â€” Asia's cleanest village","Drive back to Guwahati","Group dinner & farewell evening"]},
       {day:6,activities:["Morning flight back home","Arrive with beautiful memories"]}
     ],
     included:["AC transportation throughout","Accommodation (sharing basis)","Breakfast & Dinner daily","All sightseeing as mentioned","Boat ride at Dawki","Trek guide for root bridge","Experienced Trip Captain","Toll & parking charges"],
-    tags:["🌿 nature","🚶 trekking","📸 photography","🌊 waterfalls","☁️ offbeat","🤝 group"],
+    tags:["ðŸŒ¿ nature","ðŸš¶ trekking","ðŸ“¸ photography","ðŸŒŠ waterfalls","â˜ï¸ offbeat","ðŸ¤ group"],
     dates:["Thu, 28 Oct","Thu, 04 Nov","Thu, 11 Nov","Thu, 25 Nov","Thu, 02 Dec","Thu, 16 Dec","Thu, 23 Dec"]
   },
   goa:{
-    title:"Goa – Gokarna: Coast to Coast",
-    location:"Goa & Gokarna",duration:"6D / 5N",nextDate:"28 Oct",price:"₹36,999",
+    title:"Goa â€“ Gokarna: Coast to Coast",
+    location:"Goa & Gokarna",duration:"6D / 5N",nextDate:"28 Oct",price:"â‚¹36,999",
     images:[
       "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&w=900&q=80",
       "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&w=900&q=80",
@@ -921,18 +956,18 @@ const TRIPS_DEFAULT = {
     itinerary:[
       {day:1,activities:["Fly to Goa, check-in near Calangute","Sundowner yacht cruise along Goa coast","Group dinner at a beachside shack"]},
       {day:2,activities:["Morning kayak session at Chapora river","Explore old Goa churches & heritage","Evening at Anjuna flea market","Nightlife experience (optional)"]},
-      {day:3,activities:["Drive to Gokarna (4 hrs)","Check-in at beach resort","Five-beach trek: Gokarna → Om → Half Moon → Paradise → Kudle"]},
+      {day:3,activities:["Drive to Gokarna (4 hrs)","Check-in at beach resort","Five-beach trek: Gokarna â†’ Om â†’ Half Moon â†’ Paradise â†’ Kudle"]},
       {day:4,activities:["Sunrise yoga on Om Beach","Mahabaleshwar temple visit","Stand-up paddleboarding","Bonfire evening on the beach"]},
       {day:5,activities:["Waterfalls detour: Yana Caves","Lunch at local toddy shop","Drive back to Goa airport"]},
       {day:6,activities:["Morning flight back home","Arrive refreshed and salt-kissed"]}
     ],
     included:["AC transportation","Accommodation (sharing)","Daily breakfast & dinner","Yacht sunset cruise","Kayaking session","Beach trek with guide","Trip captain throughout","Gokarna resort stay"],
-    tags:["🌊 beach","⚓ yacht","🏄 surfing","🌄 sunset","🎉 social","🚶 trek"],
+    tags:["ðŸŒŠ beach","âš“ yacht","ðŸ„ surfing","ðŸŒ„ sunset","ðŸŽ‰ social","ðŸš¶ trek"],
     dates:["Thu, 28 Oct","Thu, 11 Nov","Thu, 25 Nov","Thu, 09 Dec","Thu, 23 Dec","Thu, 06 Jan","Thu, 20 Jan"]
   },
   udaipur:{
     title:"Udaipur: The City of Lakes",
-    location:"Udaipur, Rajasthan",duration:"3D / 2N",nextDate:"30 Oct",price:"₹20,499",
+    location:"Udaipur, Rajasthan",duration:"3D / 2N",nextDate:"30 Oct",price:"â‚¹20,499",
     images:[
       "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&w=900&q=80",
       "https://images.unsplash.com/photo-1477587458883-47145ed31736?auto=format&w=900&q=80",
@@ -944,12 +979,12 @@ const TRIPS_DEFAULT = {
       {day:3,activities:["Saheliyon ki Bari gardens","Fateh Sagar Lake morning walk","Local market shopping","Afternoon departure"]}
     ],
     included:["AC transportation","Accommodation (sharing)","Breakfast both mornings","Lake Pichola boat ride","City Palace entry","Sightseeing as mentioned","Trip Captain","Toll & parking charges"],
-    tags:["🏰 heritage","🛶 lake","👑 royal","🎨 art","☀️ weekend","✌️ relaxed"],
+    tags:["ðŸ° heritage","ðŸ›¶ lake","ðŸ‘‘ royal","ðŸŽ¨ art","â˜€ï¸ weekend","âœŒï¸ relaxed"],
     dates:["Thu, 30 Oct","Thu, 06 Nov","Thu, 13 Nov","Thu, 20 Nov","Thu, 04 Dec","Thu, 18 Dec","Thu, 01 Jan"]
   },
   japan:{
     title:"Japan: Neon, Temples & Cherry Blossoms",
-    location:"Tokyo · Kyoto · Osaka",duration:"10D / 9N",nextDate:"10 Feb",price:"₹1,64,999",
+    location:"Tokyo Â· Kyoto Â· Osaka",duration:"10D / 9N",nextDate:"10 Feb",price:"â‚¹1,64,999",
     images:[
       "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&w=900&q=80",
       "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&w=900&q=80",
@@ -960,21 +995,21 @@ const TRIPS_DEFAULT = {
       {day:1,activities:["Fly to Tokyo, check-in","Evening: Shinjuku night walk & Ramen dinner"]},
       {day:2,activities:["Asakusa & Senso-ji temple","Akihabara electronics district","Teamlab Borderless digital art museum"]},
       {day:3,activities:["Day trip to Nikko or Hakone","Mt. Fuji views (weather permitting)","Onsen experience at a ryokan"]},
-      {day:4,activities:["Bullet train (Shinkansen) to Kyoto","Fushimi Inari Shrine – 10,000 torii gates","Gion district evening walk"]},
+      {day:4,activities:["Bullet train (Shinkansen) to Kyoto","Fushimi Inari Shrine â€“ 10,000 torii gates","Gion district evening walk"]},
       {day:5,activities:["Arashiyama bamboo grove at dawn","Kinkaku-ji Golden Pavilion","Philosopher's Path cherry blossom walk"]},
-      {day:6,activities:["Free morning in Kyoto","Afternoon Shinkansen to Osaka","Dotonbori food walk – takoyaki, okonomiyaki"]},
+      {day:6,activities:["Free morning in Kyoto","Afternoon Shinkansen to Osaka","Dotonbori food walk â€“ takoyaki, okonomiyaki"]},
       {day:7,activities:["Osaka Castle","Kuromon Ichiba market","Day trip to Nara (deer park & temples)"]},
-      {day:8,activities:["Free shopping day – Shinsaibashi","Group farewell dinner at izakaya"]},
+      {day:8,activities:["Free shopping day â€“ Shinsaibashi","Group farewell dinner at izakaya"]},
       {day:9,activities:["Travel to Osaka Kansai airport","Overnight flight back"]},
       {day:10,activities:["Arrive home with a suitcase full of snacks and memories"]}
     ],
     included:["International flights (group booking)","All domestic Shinkansen passes","9 nights accommodation","Daily breakfast","Welcome & farewell dinner","All entry tickets","Japan travel SIM card","Experienced Trip Captain","Visa assistance"],
-    tags:["✈️ international","🌸 cherry blossom","🍜 food","🏯 temples","🚅 shinkansen","🎌 culture"],
+    tags:["âœˆï¸ international","ðŸŒ¸ cherry blossom","ðŸœ food","ðŸ¯ temples","ðŸš… shinkansen","ðŸŽŒ culture"],
     dates:["Wed, 10 Feb","Wed, 24 Feb","Wed, 10 Mar","Wed, 24 Mar","Wed, 07 Apr"]
   },
   kerala:{
     title:"Kerala: Backwaters, Tea & Cliffs",
-    location:"Alleppey · Munnar · Varkala",duration:"6D / 5N",nextDate:"01 Feb",price:"₹31,999",
+    location:"Alleppey Â· Munnar Â· Varkala",duration:"6D / 5N",nextDate:"01 Feb",price:"â‚¹31,999",
     images:[
       "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&w=900&q=80",
       "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&w=900&q=80",
@@ -989,12 +1024,12 @@ const TRIPS_DEFAULT = {
       {day:6,activities:["Morning drive to Trivandrum","Afternoon flight back home"]}
     ],
     included:["AC transportation","Houseboat overnight stay","4 nights accommodation","Daily breakfast & dinner","Tea estate tour","All sightseeing","Trip captain","Toll & parking"],
-    tags:["🌿 backwaters","🏡 houseboat","☕ tea estates","🏖️ beach","🧘 wellness","🌅 sunset"],
+    tags:["ðŸŒ¿ backwaters","ðŸ¡ houseboat","â˜• tea estates","ðŸ–ï¸ beach","ðŸ§˜ wellness","ðŸŒ… sunset"],
     dates:["Mon, 01 Feb","Mon, 08 Feb","Mon, 15 Feb","Mon, 01 Mar","Mon, 15 Mar","Mon, 29 Mar"]
   },
   bali:{
     title:"Bali: Rice Terraces, Temples & Surf",
-    location:"Ubud · Seminyak · Nusa Penida",duration:"8D / 7N",nextDate:"05 Mar",price:"₹75,999",
+    location:"Ubud Â· Seminyak Â· Nusa Penida",duration:"8D / 7N",nextDate:"05 Mar",price:"â‚¹75,999",
     images:[
       "https://images.unsplash.com/photo-1504214208698-ea1916a2195a?auto=format&w=900&q=80",
       "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&w=900&q=80",
@@ -1011,7 +1046,7 @@ const TRIPS_DEFAULT = {
       {day:8,activities:["Arrive home tanned and recharged"]}
     ],
     included:["International flights (group)","7 nights accommodation","Daily breakfast","Welcome & farewell dinners","Nusa Penida day trip","Volcano trek","Cooking class","Surfing lesson","Visa on arrival assistance","Trip Captain"],
-    tags:["✈️ international","🌊 surf","🏯 temples","🌾 rice terraces","🤿 snorkeling","🧘 wellness"],
+    tags:["âœˆï¸ international","ðŸŒŠ surf","ðŸ¯ temples","ðŸŒ¾ rice terraces","ðŸ¤¿ snorkeling","ðŸ§˜ wellness"],
     dates:["Thu, 05 Mar","Thu, 19 Mar","Thu, 02 Apr","Thu, 16 Apr","Thu, 30 Apr","Thu, 14 May"]
   }
 };
@@ -1061,6 +1096,19 @@ function openTripModal(id) {
   ).join('');
   document.getElementById('mItinCount').textContent = t.itinerary.length;
 
+  // Optional detailed itinerary PDF download link
+  const pdfLink = document.getElementById('mItineraryPdfLink');
+  const pdfAnchor = document.getElementById('mItineraryPdfAnchor');
+
+  if (t.itineraryPdfUrl) {
+    pdfAnchor.href = t.itineraryPdfUrl;
+    pdfAnchor.setAttribute('download', t.itineraryPdfName || 'detailed-itinerary.pdf');
+    pdfLink.style.display = 'block';
+  } else {
+    pdfAnchor.removeAttribute('href');
+    pdfLink.style.display = 'none';
+  }
+
   // included
   const incl = document.getElementById('mIncluded');
   incl.innerHTML = t.included.map(item =>
@@ -1076,7 +1124,7 @@ function openTripModal(id) {
   // dates
   const datesEl = document.getElementById('mDates');
   datesEl.innerHTML = t.dates.map((d,i) =>
-    `<span class="date-chip ${i===0?'first':''}">🗓️ ${d}</span>`
+    `<span class="date-chip ${i===0?'first':''}">ðŸ—“ï¸ ${d}</span>`
   ).join('');
   document.getElementById('mDatesCount').textContent = t.dates.length;
 
@@ -1129,7 +1177,7 @@ async function submitInquiry(){
 
     trackAnalytics(currentModalTripId, 'click');
 
-    btn.textContent = '✓ Sent!';
+    btn.textContent = 'âœ“ Sent!';
     btn.style.background = '#1f7a4a';
     showMessage("We'll reach out to you shortly!", true);
 
@@ -1178,9 +1226,9 @@ function renderAdminTrips(){
   // _tripsArray already filtered to upcoming/active by /api/trips/public
   const activeTrips = _tripsArray;
 
-  // Always clear first — grid starts empty in HTML
+  // Always clear first â€” grid starts empty in HTML
   if(!activeTrips.length){
-    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:2.5rem 1rem;color:var(--text-m,#666);"><div style="font-size:2.5rem;margin-bottom:0.75rem;">🗺️</div><h3 style="font-size:1.25rem;font-weight:600;margin:0 0 0.375rem;">No upcoming trips yet</h3><p style="margin:0;font-size:0.9375rem;">Check back soon — new experiences are being planned.</p></div>';
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:2.5rem 1rem;color:var(--text-m,#666);"><div style="font-size:2.5rem;margin-bottom:0.75rem;">ðŸ—ºï¸</div><h3 style="font-size:1.25rem;font-weight:600;margin:0 0 0.375rem;">No upcoming trips yet</h3><p style="margin:0;font-size:0.9375rem;">Check back soon â€” new experiences are being planned.</p></div>';
     return;
   }
 
@@ -1242,7 +1290,7 @@ function renderAdminTrips(){
 
         <button class="trip-view-btn"
           onclick="event.stopPropagation();openTripModal(${tripId})">
-          View Trip &nbsp; ›
+          View Trip &nbsp; â€º
         </button>
 
       </div>
@@ -1307,7 +1355,7 @@ document.addEventListener('DOMContentLoaded', loadPublicTrips);
           </select>
         </div>
         <div class="enq-field"><label>Message</label><textarea placeholder="Tell us about your travel plans, group size, dates..."></textarea></div>
-        <button type="submit" class="enq-submit">Send Enquiry →</button>
+        <button type="submit" class="enq-submit">Send Enquiry â†’</button>
       </form>
     </div>
   </div>
@@ -1329,7 +1377,7 @@ function buildEnqTripOptions(selected = ''){
     options += `<option value="${esc(title)}" ${title === selected ? 'selected' : ''}>${esc(title)}</option>`;
   });
 
-  options += `<option value="Not sure yet" ${selected === 'Not sure yet' ? 'selected' : ''}>Not sure yet — help me choose</option>`;
+  options += `<option value="Not sure yet" ${selected === 'Not sure yet' ? 'selected' : ''}>Not sure yet â€” help me choose</option>`;
 
   return options;
 }
@@ -1375,7 +1423,7 @@ function closeEnq(){
           <label>Message</label>
           <textarea placeholder="Tell us about your travel plans, group size, dates..."></textarea>
         </div>
-        <button type="submit" class="enq-submit">Send Enquiry →</button>
+        <button type="submit" class="enq-submit">Send Enquiry â†’</button>
       </form>`;
   }, 300);
 }

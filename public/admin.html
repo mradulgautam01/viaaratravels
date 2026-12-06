@@ -1255,6 +1255,9 @@ async function ngSaveDraft(){
       special:existing?!!existing.special:false,
       images,
       itinerary:etGetItinList(),
+      itineraryPdfUrl:etItineraryPdfUrl || null,
+      itineraryPdfName:etItineraryPdfName || null,
+      itineraryPdfSize:etItineraryPdfUrl ? etItineraryPdfSize : null,
       included:etGetList('etInclList'),
       exclusions:etGetList('etExclList'),
       tags:[...etSelectedTagsSet],
@@ -1271,6 +1274,7 @@ async function ngSaveDraft(){
       :tripsApiCall('POST','',trip);
 
     await call;
+    await etDeleteReplacedItineraryPdf();
 
     closeTripEdit();
     document.getElementById('navGuardModal').style.display='none';
@@ -1287,7 +1291,32 @@ async function ngSaveDraft(){
   }
 }
 
-function ngDiscardEdits(){
+async function etDiscardUploadedItineraryPdfs() {
+  for (const url of etUploadedItineraryPdfUrls) {
+    if (!url || url === etOriginalItineraryPdfUrl) continue;
+
+    try {
+      const response = await fetch('/api/upload/itinerary-pdf', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ url })
+      });
+
+      if (!response.ok) {
+        throw new Error('PDF deletion failed');
+      }
+    } catch (error) {
+      console.error('[admin] Discarded PDF cleanup failed:', error);
+      showToast('Discarded changes, but an uploaded PDF could not be deleted.', 'error');
+    }
+  }
+
+  etUploadedItineraryPdfUrls = [];
+}
+
+async function ngDiscardEdits(){
+  await etDiscardUploadedItineraryPdfs();
   closeTripEdit();
   document.getElementById('navGuardModal').style.display='none';
   const target=etPendingNav||'trips';
@@ -2309,6 +2338,11 @@ function showToast(msg,type){const t=document.getElementById('toast');t.textCont
 
 /* ── EDIT TRIP ── */
 let etCurrentId=null, etObserver=null, etActiveStep=1, etIsArchived=false;
+let etItineraryPdfUrl = '';
+let etItineraryPdfName = '';
+let etItineraryPdfSize = 0;
+let etOriginalItineraryPdfUrl = '';
+let etUploadedItineraryPdfUrls = [];
 let etSelectedTagsSet=new Set();
 const TAG_CATS={
   activity:['Trekking','Camping','Rafting','Skiing','Snowboarding','Scuba Diving','Snorkeling','Paragliding','Bungee Jumping','Rock Climbing','Mountaineering','Cycling','Kayaking','Surfing','Wildlife Safari','Photography','Bird Watching','Fishing','Zip Lining','Horse Riding','Sightseeing','Temple Visit','Yoga Retreat','Food Tour','Road Trip'],
@@ -2348,6 +2382,13 @@ function openTripEdit(id){
   initTagInput('etDestTags','etDestNote',savedDestinations,5,'destination','destinations');
   initCityTagInput('etCityTags','etCityNote',t?(t.departureCities||[]):[],3);
   // Step 2 - itinerary
+  etItineraryPdfUrl = t ? (t.itineraryPdfUrl || '') : '';
+  etOriginalItineraryPdfUrl = etItineraryPdfUrl;
+  etUploadedItineraryPdfUrls = [];
+  etItineraryPdfName = t ? (t.itineraryPdfName || '') : '';
+  etItineraryPdfSize = t ? (t.itineraryPdfSize || 0) : 0;
+
+  etRenderItineraryPdf();
   etRenderItinList(t?t.itinerary:[]);
   // Inclusions / exclusions
   etRenderList('etInclList',t?t.included:[],'incl');
@@ -2426,6 +2467,9 @@ async function saveTripEdit(saveStatus){
       duration:dur, status:resolvedStatus,
       images,
       itinerary:etGetItinList(),
+      itineraryPdfUrl:etItineraryPdfUrl || null,
+      itineraryPdfName:etItineraryPdfName || null,
+      itineraryPdfSize:etItineraryPdfUrl ? etItineraryPdfSize : null,
       included:etGetList('etInclList'),
       exclusions:etGetList('etExclList'),
       tags:[...etSelectedTagsSet],
@@ -2439,6 +2483,7 @@ async function saveTripEdit(saveStatus){
     const call=isEdit?tripsApiCall('PUT','/'+etCurrentId,trip):tripsApiCall('POST','',trip);
 
     await call;
+    await etDeleteReplacedItineraryPdf();
 
     closeTripEdit();
     showPage('trips');
@@ -2653,6 +2698,124 @@ function updateTagNote(containerId,noteId,max,plural){
   if(n){const count=c.querySelectorAll('.tag-chip-et').length; n.textContent=count+' / '+max+' '+plural;}
 }
 function getTagsFrom(containerId){return[...document.querySelectorAll('#'+containerId+' .tag-chip-et')].map(c=>c.textContent.slice(0,-1));}
+
+async function etDeleteReplacedItineraryPdf() {
+  const urlsToDelete = [
+    ...(etOriginalItineraryPdfUrl !== etItineraryPdfUrl
+      ? [etOriginalItineraryPdfUrl]
+      : []),
+    ...etUploadedItineraryPdfUrls.filter(
+      url => url !== etItineraryPdfUrl
+    )
+  ].filter((url, index, urls) => url && urls.indexOf(url) === index);
+
+  let failed = false;
+
+  for (const url of urlsToDelete) {
+    try {
+      const response = await fetch('/api/upload/itinerary-pdf', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ url })
+      });
+
+      if (!response.ok) throw new Error('PDF deletion failed');
+    } catch (error) {
+      failed = true;
+      console.error('[admin] Itinerary PDF cleanup failed:', error);
+    }
+  }
+
+  etOriginalItineraryPdfUrl = etItineraryPdfUrl;
+  etUploadedItineraryPdfUrls = etItineraryPdfUrl
+    ? [etItineraryPdfUrl]
+    : [];
+
+  if (failed) {
+    showToast('Trip saved, but an old PDF could not be deleted.', 'error');
+  }
+}
+
+function etRenderItineraryPdf() {
+  const hasPdf = !!etItineraryPdfUrl;
+
+  document.getElementById('etPdfEmptyState').style.display =
+    hasPdf ? 'none' : 'block';
+
+  document.getElementById('etPdfFileState').style.display =
+    hasPdf ? 'flex' : 'none';
+
+  document.getElementById('etPdfFileName').textContent =
+    etItineraryPdfName || 'Detailed itinerary.pdf';
+
+  document.getElementById('etPdfFileSize').textContent =
+    etItineraryPdfSize
+      ? (etItineraryPdfSize / (1024 * 1024)).toFixed(2) + ' MB'
+      : '';
+
+  document.getElementById('etPdfUploadStatus').textContent = '';
+}
+
+async function etUploadItineraryPdf(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+
+  if (file.type !== 'application/pdf' || !file.name.toLowerCase().endsWith('.pdf')) {
+    showToast('Please select a PDF file.', 'error');
+    input.value = '';
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    showToast('PDF must be 10 MB or smaller.', 'error');
+    input.value = '';
+    return;
+  }
+
+  const status = document.getElementById('etPdfUploadStatus');
+  status.textContent = 'Uploading PDF...';
+
+  try {
+    const formData = new FormData();
+    formData.append('pdf', file);
+
+    const response = await fetch('/api/upload/itinerary-pdf', {
+      method: 'POST',
+      body: formData,
+      credentials: 'same-origin'
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'PDF upload failed');
+    }
+
+    etItineraryPdfUrl = result.url;
+    etItineraryPdfName = result.filename;
+    etItineraryPdfSize = result.size;
+    etUploadedItineraryPdfUrls.push(result.url);
+
+    etRenderItineraryPdf();
+    showToast('Detailed itinerary PDF uploaded.', 'success');
+
+  } catch (error) {
+    console.error('[admin] Itinerary PDF upload failed:', error);
+    status.textContent = error.message || 'Upload failed.';
+    showToast('PDF upload failed.', 'error');
+  } finally {
+    input.value = '';
+  }
+}
+
+function etRemoveItineraryPdf() {
+  etItineraryPdfUrl = '';
+  etItineraryPdfName = '';
+  etItineraryPdfSize = 0;
+  etRenderItineraryPdf();
+  showToast('PDF removed from this trip. Save the trip to confirm.', 'success');
+}
 
 /* ── SHORT ITINERARY ── */
 function etRenderItinList(itin){
@@ -3549,6 +3712,48 @@ async function clearLeads(){
         <div class="et-step-tag">STEP 2 OF 4</div>
         <div class="et-section-title">What travelers see</div>
         <div class="et-section-sub">Highlights, quick itinerary and package details</div>
+
+        <!-- Detailed itinerary PDF -->
+        <div class="et-block-title">Detailed itinerary PDF (Optional)</div>
+        <div class="et-block-sub">
+          Upload a detailed itinerary for travelers to download. PDF only, maximum 10 MB.
+        </div>
+
+        <div id="etPdfUploadBox" style="border:1px dashed var(--border);border-radius:9px;padding:1rem;margin-bottom:1.25rem;background:#fafafa;">
+          <input
+            type="file"
+            id="etItineraryPdfInput"
+            accept="application/pdf,.pdf"
+            style="display:none"
+            onchange="etUploadItineraryPdf(this)"
+          >
+
+          <div id="etPdfEmptyState">
+            <button type="button" class="btn-add-row"
+              onclick="document.getElementById('etItineraryPdfInput').click()">
+              + Upload detailed itinerary PDF
+            </button>
+          </div>
+
+          <div id="etPdfFileState" style="display:none;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+            <div>
+              <div id="etPdfFileName" style="font-weight:600;font-size:0.875rem;"></div>
+              <div id="etPdfFileSize" style="font-size:0.75rem;color:var(--text-m);margin-top:0.2rem;"></div>
+            </div>
+            <div style="display:flex;gap:0.5rem;">
+              <button type="button" class="btn-add-row"
+                onclick="document.getElementById('etItineraryPdfInput').click()">
+                Replace
+              </button>
+              <button type="button" class="btn-remove"
+                onclick="etRemoveItineraryPdf()">
+                Remove
+              </button>
+            </div>
+          </div>
+
+          <div id="etPdfUploadStatus" style="font-size:0.75rem;margin-top:0.5rem;color:var(--text-m);"></div>
+        </div>
 
         <!-- Short itinerary -->
         <div class="et-block-title">Quick day-by-day plan</div>

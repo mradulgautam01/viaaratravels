@@ -43,6 +43,27 @@ async function migrate() {
     });
   }
 
+  // Add optional detailed itinerary PDF metadata to existing trips.
+  // Safe to run repeatedly on both SQLite and PostgreSQL.
+  const itineraryPdfColumns = [
+    'itineraryPdfUrl',
+    'itineraryPdfName',
+    'itineraryPdfSize'
+  ];
+
+  for (const column of itineraryPdfColumns) {
+    if (!(await db.schema.hasColumn('trips', column))) {
+      await db.schema.alterTable('trips', table => {
+        if (column === 'itineraryPdfSize') {
+          table.integer(column).nullable();
+        } else {
+          table.text(column).nullable();
+        }
+      });
+      console.log(`Added trips.${column}`);
+    }
+  }
+
   // ── trip_instances ───────────────────────────────────────────
   // One row per (trip × departure date) once the date has passed.
   // instanceId format: DEH061126A

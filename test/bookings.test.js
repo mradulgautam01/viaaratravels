@@ -12,6 +12,12 @@ test('publication, shared booking routing and full-group completion', async t =>
   process.env.DB_CLIENT =
     process.env.TEST_DB_CLIENT === 'postgres' ? 'postgres' : 'sqlite';
 
+  const previousStorage = process.env.STORAGE;
+  const previousUploadDir = process.env.LOCAL_UPLOAD_DIR;
+
+  process.env.STORAGE = 'local';
+  process.env.LOCAL_UPLOAD_DIR = path.join(dir, 'uploads');
+
   process.env.SQLITE_PATH = filename;
   // lib/auth.js builds the rate limiter at import time, so this must be set
   // before the routes below are required or the production limit applies.
@@ -39,6 +45,18 @@ test('publication, shared booking routing and full-group completion', async t =>
   t.after(async () => {
     await new Promise(resolve => server.close(resolve));
     await db.destroy();
+    if (previousStorage === undefined) {
+      delete process.env.STORAGE;
+    } else {
+      process.env.STORAGE = previousStorage;
+    }
+
+    if (previousUploadDir === undefined) {
+      delete process.env.LOCAL_UPLOAD_DIR;
+    } else {
+      process.env.LOCAL_UPLOAD_DIR = previousUploadDir;
+    }
+
     for (const suffix of ['', '-wal', '-shm']) {
       const file = filename + suffix;
       if (fs.existsSync(file)) fs.unlinkSync(file);
@@ -57,6 +75,81 @@ test('publication, shared booking routing and full-group completion', async t =>
   const trip = { title: 'Manali trip', location: 'Manali', duration: '6D / 5N', price: '6499', status: 'draft', dates: [] };
   const draft = await request('/api/trips', 'POST', trip, true);
   assert.equal(draft.status, 201);
+
+  // Detailed itinerary PDF metadata validation and persistence.
+  const validPdfMetadata = {
+    itineraryPdfUrl: '/uploads/trip-itineraries/123e4567-e89b-42d3-a456-426614174000.pdf',
+    itineraryPdfName: 'Manali Detailed Itinerary.pdf',
+    itineraryPdfSize: 1024 * 1024
+  };
+
+  // Accept valid PDF metadata.
+  assert.equal(
+    (await request(`/api/trips/${draft.body.id}`, 'PUT', validPdfMetadata, true)).status,
+    200
+  );
+
+  // Verify PDF metadata persists.
+  let pdfTrips = await request('/api/trips', 'GET', undefined, true);
+  let pdfTrip = pdfTrips.body.find(x => x.id === draft.body.id);
+
+  assert.equal(pdfTrip.itineraryPdfUrl, validPdfMetadata.itineraryPdfUrl);
+  assert.equal(pdfTrip.itineraryPdfName, validPdfMetadata.itineraryPdfName);
+  assert.equal(pdfTrip.itineraryPdfSize, validPdfMetadata.itineraryPdfSize);
+
+  // Reject external URLs.
+  assert.equal(
+    (await request(`/api/trips/${draft.body.id}`, 'PUT', {
+      ...validPdfMetadata,
+      itineraryPdfUrl: 'https://example.com/itinerary.pdf'
+    }, true)).status,
+    400
+  );
+
+  // Reject invalid local storage paths.
+  assert.equal(
+    (await request(`/api/trips/${draft.body.id}`, 'PUT', {
+      ...validPdfMetadata,
+      itineraryPdfUrl: '/uploads/other/itinerary.pdf'
+    }, true)).status,
+    400
+  );
+
+  // Reject PDF metadata larger than 10 MB.
+  assert.equal(
+    (await request(`/api/trips/${draft.body.id}`, 'PUT', {
+      ...validPdfMetadata,
+      itineraryPdfSize: 10 * 1024 * 1024 + 1
+    }, true)).status,
+    400
+  );
+
+  // Reject missing filename.
+  assert.equal(
+    (await request(`/api/trips/${draft.body.id}`, 'PUT', {
+      itineraryPdfUrl: validPdfMetadata.itineraryPdfUrl,
+      itineraryPdfSize: 1024
+    }, true)).status,
+    400
+  );
+
+  // Reject incomplete metadata when URL is absent.
+  assert.equal(
+    (await request(`/api/trips/${draft.body.id}`, 'PUT', {
+      itineraryPdfName: 'orphan.pdf'
+    }, true)).status,
+    400
+  );
+
+  // Clearing all PDF metadata is allowed.
+  assert.equal(
+    (await request(`/api/trips/${draft.body.id}`, 'PUT', {
+      itineraryPdfUrl: null,
+      itineraryPdfName: null,
+      itineraryPdfSize: null
+    }, true)).status,
+    200
+  );
 
   // Trip API validation safeguards.
   assert.equal(

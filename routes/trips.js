@@ -5,6 +5,7 @@
 const express = require('express');
 const { v4: uuidv4 } = require('uuid');
 const db = require('../db/db');
+const storage = require('../lib/storage');
 const { getPrefixForTrip, templateId } = require('../lib/tripId');
 const {
   syncDepartures,
@@ -27,7 +28,8 @@ const TRIP_FIELDS = new Set([
   'departureCities', 'itinerary', 'included', 'inclusions',
   'exclusions', 'tags', 'images', 'dates', 'availType',
   'seats', 'dateSeats', 'completed', 'intensity',
-  'special', 'status'
+  'special', 'status', 'itineraryPdfUrl', 'itineraryPdfName',
+  'itineraryPdfSize'
 ]);
 
 const TRIP_STATUSES = new Set([
@@ -81,6 +83,39 @@ function validateTripBody(body, { isUpdate = false } = {}) {
         (typeof body[field] !== 'string' || body[field].length > max)) {
       return `${field} must be a string of at most ${max} characters`;
     }
+  }
+
+  // Validate optional detailed itinerary PDF metadata.
+  const pdfUrl = body.itineraryPdfUrl;
+  const pdfName = body.itineraryPdfName;
+  const pdfSize = body.itineraryPdfSize;
+
+  if (pdfUrl !== undefined && pdfUrl !== null) {
+    if (!storage.isValidItineraryPdfUrl(pdfUrl)) {
+      return 'Invalid itinerary PDF URL';
+    }
+
+    if (
+      typeof pdfName !== 'string' ||
+      !pdfName.trim() ||
+      pdfName.length > 255 ||
+      /[\\/\u0000-\u001f\u007f]/.test(pdfName)
+    ) {
+      return 'Invalid itinerary PDF filename';
+    }
+
+    if (
+      !Number.isInteger(pdfSize) ||
+      pdfSize < 1 ||
+      pdfSize > 10 * 1024 * 1024
+    ) {
+      return 'PDF size must be between 1 byte and 10 MB';
+    }
+  } else if (
+    (pdfName !== undefined && pdfName !== null) ||
+    (pdfSize !== undefined && pdfSize !== null)
+  ) {
+    return 'PDF URL, filename and size must be provided or cleared together';
   }
 
   if (body.status !== undefined && !TRIP_STATUSES.has(body.status)) {
