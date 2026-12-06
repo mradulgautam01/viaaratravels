@@ -7,6 +7,201 @@ const vm = require('node:vm');
 const publicDir = path.join(__dirname, '..', 'public');
 const helpers = fs.readFileSync(path.join(publicDir, 'trip-ui.js'), 'utf8');
 
+test('admin traffic renderer shows consolidated categories and percentages', () => {
+  const html = fs.readFileSync(path.join(publicDir, 'admin.html'), 'utf8');
+  const start = html.indexOf('function renderGA4TrafficSources(sources) {');
+  const end = html.indexOf('async function loadGA4Analytics(', start);
+  assert.ok(start >= 0 && end > start);
+  const container = { innerHTML: '' };
+  const context = vm.createContext({
+    document: { getElementById: id => id === 'ga4TrafficSources' ? container : null }
+  });
+  vm.runInContext(html.slice(start, end), context);
+  context.renderGA4TrafficSources([
+    { channel: 'Instagram', sessions: 1000 },
+    { channel: 'youtube', sessions: 250 }
+  ]);
+  assert.equal((container.innerHTML.match(/class="ov-source-row"/g) || []).length, 9);
+  for (const label of ['Direct', 'Google Search', 'Instagram', 'Facebook', 'LinkedIn', 'YouTube', 'WhatsApp', 'AI Assistant', 'Unassigned']) {
+    assert.ok(container.innerHTML.includes(label));
+  }
+  assert.match(container.innerHTML, /Instagram[\s\S]*?<strong>1,000<\/strong>[\s\S]*?80\.00%[\s\S]*?width:80%;/);
+  assert.match(container.innerHTML, /YouTube[\s\S]*?<strong>250<\/strong>[\s\S]*?20\.00%[\s\S]*?width:20%;/);
+  assert.match(container.innerHTML, /Top source[\s\S]*?Instagram \(80\.00%\)/);
+  context.renderGA4TrafficSources(null);
+  assert.equal((container.innerHTML.match(/<strong>0<\/strong>/g) || []).length, 9);
+  assert.doesNotMatch(container.innerHTML, /Top source/);
+});
+
+test('GA4 dashboard passes consolidated sources to the renderer', async () => {
+  const html = fs.readFileSync(path.join(publicDir, 'admin.html'), 'utf8');
+  const start = html.indexOf('async function loadGA4Analytics(');
+  const end = html.indexOf('function setPeriod(', start);
+  assert.ok(start >= 0 && end > start);
+  const elements = Object.fromEntries(
+    ['mv-total', 'mv-unique', 'mv-clicks', 'mv-ctr'].map(id => [
+      id, { textContent: '', removeAttribute() {} }
+    ])
+  );
+  const sources = [{ channel: 'Instagram', sessions: 3 }];
+  let rendered;
+  const context = vm.createContext({
+    ga4RequestId: 0,
+    document: { getElementById: id => elements[id] },
+    fetch: async url => {
+      assert.equal(url, '/api/analytics/ga4?days=7');
+      return { ok: true, json: async () => ({
+        pageViews: 10, users: 5, sessions: 6, engagementRate: 0.5,
+        chart: [], trafficSources: sources
+      }) };
+    },
+    formatMetric: String,
+    initChart() {},
+    renderGA4TrafficSources: data => { rendered = data; },
+    console
+  });
+  vm.runInContext(html.slice(start, end), context);
+  await context.loadGA4Analytics('7');
+  assert.equal(rendered, sources);
+});
+
+test('homepage hero loads published media and respects motion preferences', async () => {
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  const marker = html.indexOf("var v = document.getElementById('heroVideo');");
+  const start = html.lastIndexOf('(function(){', marker);
+  const end = html.indexOf('</script>', marker);
+  assert.ok(marker >= 0 && start >= 0 && end > marker);
+
+  async function load({ wide = true, reduced = false, fail = false, refusePlayback = false } = {}) {
+    const listeners = {};
+    const classes = new Set();
+    const video = {
+      classList: { add: value => classes.add(value), remove: value => classes.delete(value) },
+      addEventListener: (name, callback) => { listeners[name] = callback; },
+      load() { this.loads = (this.loads || 0) + 1; },
+      play() { return refusePlayback ? Promise.reject(new Error('autoplay blocked')) : Promise.resolve(); },
+      removeAttribute(name) { if (name === 'src') delete this.src; }
+    };
+    const background = { style: {} };
+    const warnings = [];
+    const context = vm.createContext({
+      document: { getElementById: () => video, querySelector: () => background },
+      window: { matchMedia: query => ({ matches: query.includes('min-width') ? wide : reduced }) },
+      fetch: async (url, options) => {
+        assert.equal(url, '/api/homepage-media/public');
+        assert.equal(options.cache, 'no-store');
+        if (fail) throw new Error('offline');
+        return { ok: true, json: async () => ({ videoUrl: '/published.mp4', posterUrl: '/published.webp' }) };
+      },
+      console: { warn: (...args) => warnings.push(args) }
+    });
+    vm.runInContext(html.slice(start, end), context);
+    await new Promise(resolve => setImmediate(resolve));
+    return { video, background, listeners, classes, warnings };
+  }
+
+  const desktop = await load();
+  assert.equal(desktop.video.src, '/published.mp4');
+  assert.equal(desktop.video.poster, '/published.webp');
+  assert.equal(desktop.background.style.backgroundImage, 'url("/published.webp")');
+  desktop.listeners.playing();
+  assert.ok(desktop.classes.has('hero-video-playing'));
+  desktop.listeners.error();
+  assert.equal(desktop.classes.has('hero-video-playing'), false);
+
+  for (const options of [{ wide: false }, { reduced: true }]) {
+    const result = await load(options);
+    assert.equal(result.video.poster, '/published.webp');
+    assert.equal(result.video.src, undefined);
+    assert.equal(result.video.loads, undefined);
+  }
+
+  const fallback = await load({ fail: true });
+  assert.equal(fallback.video.src, '/media/hero-varanasi.mp4');
+  assert.equal(fallback.video.poster, '/media/optimized/hero-poster.webp');
+  assert.equal(fallback.warnings.length, 1);
+
+  const blocked = await load({ refusePlayback: true });
+  assert.equal(blocked.video.src, undefined);
+  assert.equal(blocked.video.loads, 2);
+  assert.equal(blocked.video.poster, '/published.webp');
+});
+
+test('admin homepage media manager loads, uploads, publishes and handles errors', async () => {
+  const html = fs.readFileSync(path.join(publicDir, 'admin.html'), 'utf8');
+  const start = html.indexOf('/* ── HOMEPAGE MEDIA MANAGER ── */');
+  const end = html.indexOf('</script>', start);
+  assert.ok(start >= 0 && end > start);
+  const nodes = {};
+  for (const id of ['hmMediaStatus', 'hmVideoSlots', 'hmPosterSlots', 'hmPublishSelection', 'hmPublishBtn', 'hmPublishStatus']) {
+    nodes[id] = { innerHTML: '', textContent: '', style: {} };
+  }
+  const assets = [
+    { id: 'v1', type: 'hero', slot: 1, filename: '<video>.mp4', url: '/video.mp4', file_size: 100 },
+    { id: 'p1', type: 'posters', slot: 1, filename: 'poster.webp', url: '/poster.webp', file_size: 200 }
+  ];
+  let active = { videoId: null, posterId: null };
+  let failure = false;
+  let unauthorized = false;
+  let loginShown = false;
+  const calls = [];
+  const context = vm.createContext({
+    document: { getElementById: id => nodes[id] },
+    FormData: class { append() {} },
+    confirm: () => true,
+    showLogin: () => { loginShown = true; },
+    console,
+    fetch: async (url, options) => {
+      calls.push({ url, options });
+      if (unauthorized) return { status: 401, ok: false };
+      if (failure && url === '/api/homepage-media') throw new Error('offline');
+      let data;
+      if (url === '/api/homepage-media') {
+        data = { assets: [...assets], active: { ...active } };
+      } else if (url === '/api/homepage-media/poster?slot=2') {
+        const asset = { id: 'p2', type: 'posters', slot: 2, filename: 'new.webp', url: '/new.webp', file_size: 100 };
+        assets.push(asset);
+        data = { asset };
+      } else if (url === '/api/homepage-media/publish') {
+        active = JSON.parse(options.body);
+        data = { ok: true };
+      } else if (url === '/api/homepage-media/poster/1') {
+        assets.splice(assets.findIndex(asset => asset.id === 'p1'), 1);
+        data = { ok: true };
+      } else {
+        throw new Error('Unexpected request: ' + url);
+      }
+      return { status: 200, ok: true, json: async () => data };
+    }
+  });
+  vm.runInContext(html.slice(start, end), context);
+  await context.loadHomepageMedia();
+  assert.match(nodes.hmVideoSlots.innerHTML, /&lt;video&gt;\.mp4/);
+  assert.equal(nodes.hmPublishBtn.disabled, false);
+
+  await context.uploadHomepageAsset('poster', 2, { name: 'new.png', type: 'image/png' });
+  assert.match(nodes.hmPublishSelection.innerHTML, /new\.webp/);
+  assert.match(nodes.hmMediaStatus.textContent, /Upload complete/);
+  await context.publishHomepageMedia();
+  const published = calls.find(call => call.url.endsWith('/publish'));
+  assert.deepEqual(JSON.parse(published.options.body), { videoId: 'v1', posterId: 'p2' });
+  assert.equal(nodes.hmPublishStatus.textContent, 'Published successfully.');
+  assert.match(nodes.hmPosterSlots.innerHTML, /LIVE/);
+  await context.deleteHomepageAsset('poster', 1);
+  assert.match(nodes.hmMediaStatus.textContent, /Unused asset deleted/);
+
+  failure = true;
+  await context.uploadHomepageAsset('poster', 2, { name: 'another.png', type: 'image/png' });
+  assert.equal(nodes.hmMediaStatus.textContent, 'offline');
+  assert.equal(nodes.hmMediaStatus.style.color, '#dc2626');
+
+  failure = false;
+  unauthorized = true;
+  await context.loadHomepageMedia();
+  assert.equal(loginShown, true);
+  assert.match(nodes.hmMediaStatus.textContent, /Session expired/);
+});
+
 test('trip prices and metadata handle common input values', () => {
   const context = vm.createContext({});
   vm.runInContext(helpers, context);
@@ -86,6 +281,21 @@ test('hero destination uses only the first destination for filtering', () => {
       location: 'Manali · Kasol · Tosh'
     }),
     'Manali'
+  );
+
+  assert.equal(
+    context.getHeroDestination({
+      location: 'Manali, Solang Valley, Sissu, Kullu, Kasol',
+      subLocation: 'Manali, Solang Valley, Sissu, Kullu, Kasol'
+    }),
+    'Manali'
+  );
+
+  assert.equal(
+    context.getHeroDestination({
+      location: 'Goa, Chapora Fort, Parra Road, Anjuna Beach'
+    }),
+    'Goa'
   );
 
   assert.equal(

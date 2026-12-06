@@ -653,22 +653,13 @@ td:first-child{padding-left:1.125rem;}
             <p>Here&#8217;s what&#8217;s happening with your trips today.</p>
           </div>
 
-          <div class="ov-top-row">
-            <button class="btn-new-trip" onclick="showPage('trips');openTripEdit(null)">&#43; New Trip</button>
-          </div>
-
           <div class="ov-main-grid">
             <!-- Traffic Performance -->
             <div class="ov-traffic-card">
               <div class="ov-traffic-header">
                 <div class="ov-traffic-title">Traffic performance</div>
-                <div class="ov-traffic-sub">See how travellers find your trips and whether they click through.</div>
+                <div class="ov-traffic-sub">Monitor website traffic, visitor activity and engagement trends.</div>
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
-                  <div class="ov-source-tabs">
-                    <button class="ov-source-tab active" onclick="setSourceTab(this)">All traffic</button>
-                    <button class="ov-source-tab" onclick="setSourceTab(this)">Viaara.in</button>
-                    <button class="ov-source-tab" onclick="setSourceTab(this)">Direct</button>
-                  </div>
                   <div class="ov-period-tabs">
                     <button class="ov-period-tab" onclick="setPeriod(this,'7')">7 days</button>
                     <button class="ov-period-tab active" onclick="setPeriod(this,'30')">30 days</button>
@@ -712,10 +703,10 @@ td:first-child{padding-left:1.125rem;}
               </div>
             </div>
 
-            <!-- Traffic Sources -->
+            <!-- Consolidated Traffic Sources -->
             <div class="ov-sources-card">
               <div class="ov-sources-title">Traffic Sources</div>
-              <div class="ov-sources-sub">Sessions by acquisition channel</div>
+              <div class="ov-sources-sub">Website sessions by source and platform</div>
 
               <div id="ga4TrafficSources">
                 <div class="ov-sources-sub">Loading traffic sources...</div>
@@ -1445,60 +1436,47 @@ function renderGA4TrafficSources(sources) {
   const container = document.getElementById('ga4TrafficSources');
   if (!container) return;
 
-  if (!Array.isArray(sources) || sources.length === 0) {
-    container.innerHTML = `
-      <div class="ov-sources-sub">
-        No traffic source data available for this period.
-      </div>`;
-    return;
-  }
-
-  const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[ch]));
-
-  const icons = {
-    'Direct': '🌐',
-    'Organic Search': '🔎',
-    'Organic Social': '📱',
-    'Paid Social': '📣',
-    'Paid Search': '🎯',
-    'Referral': '🔗',
-    'Email': '✉️',
-    'Organic Video': '▶️',
-    'Display': '🖥️',
-    'Cross-network': '🌐'
-  };
-
-  const colors = [
-    '#1f7a4a',
-    '#4285f4',
-    '#e1306c',
-    '#f59e0b',
-    '#805ad5',
-    '#0d9488',
-    '#64748b'
+  const categories = [
+    { label: 'Direct', icon: '\u2192', color: '#64748b' },
+    { label: 'Google Search', icon: '\u{1F50E}', color: '#4285f4' },
+    { label: 'Instagram', icon: '\u{1F4F8}', color: '#e1306c' },
+    { label: 'Facebook', icon: '\u{1F4D8}', color: '#1877f2' },
+    { label: 'LinkedIn', icon: '\u{1F4BC}', color: '#0a66c2' },
+    { label: 'YouTube', icon: '\u25B6', color: '#ff0000' },
+    { label: 'WhatsApp', icon: '\u{1F4AC}', color: '#25d366' },
+    { label: 'AI Assistant', icon: '\u2728', color: '#805ad5' },
+    { label: 'Unassigned', icon: '\u{1F50D}', color: '#94a3b8' }
   ];
 
-  const total = sources.reduce(
-    (sum, source) => sum + Number(source.sessions || 0), 0
+  const counts = Object.fromEntries(
+    (Array.isArray(sources) ? sources : []).map(source => [
+      String(source.channel || '').toLowerCase(),
+      Number(source.sessions || 0)
+    ])
   );
 
-  const rows = sources.map((source, index) => {
-    const channel = source.channel || '(not set)';
-    const sessions = Number(source.sessions || 0);
-    const percentage = total
-      ? sessions / total * 100
-      : 0;
-    const color = colors[index % colors.length];
-    const icon = icons[channel] || '📊';
+  const total = Object.values(counts).reduce(
+    (sum, sessions) => sum + sessions, 0
+  );
+
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+
+  const rows = categories.map(category => {
+    const sessions = counts[category.label.toLowerCase()] || 0;
+    const percentage = total ? (sessions / total) * 100 : 0;
 
     return `
       <div class="ov-source-row">
         <div class="ov-source-header">
           <div class="ov-source-name">
-            <span class="ov-source-icon">${icon}</span>
-            ${escapeHtml(channel)}
+            <span class="ov-source-icon">${category.icon}</span>
+            ${escapeHtml(category.label)}
           </div>
           <div class="ov-source-stat">
             <strong>${sessions.toLocaleString('en-US')}</strong>
@@ -1507,27 +1485,32 @@ function renderGA4TrafficSources(sources) {
         </div>
         <div class="ov-source-bar-bg">
           <div class="ov-source-bar"
-               style="width:${percentage}%;background:${color};">
+               style="width:${percentage}%;background:${category.color};">
           </div>
         </div>
       </div>`;
   }).join('');
 
-  const top = sources.reduce(
-    (best, source) =>
-      Number(source.sessions || 0) > Number(best.sessions || 0)
-        ? source : best,
-    sources[0]
+  const top = categories.reduce(
+    (best, category) => {
+      const sessions = counts[category.label.toLowerCase()] || 0;
+      return sessions > best.sessions
+        ? { label: category.label, sessions }
+        : best;
+    },
+    { label: '', sessions: 0 }
   );
 
   container.innerHTML = `
     ${rows}
-    <div class="ov-top-channel">
-      <span>Top channel</span>
-      <strong>${escapeHtml(top.channel || '(not set)')} (${total
-        ? (Number(top.sessions || 0) / total * 100).toFixed(2)
-        : '0.00'}%)</strong>
-    </div>`;
+    ${total > 0 ? `
+      <div class="ov-top-channel">
+        <span>Top source</span>
+        <strong>${escapeHtml(top.label)} (${(
+          top.sessions / total * 100
+        ).toFixed(2)}%)</strong>
+      </div>` : ''}
+  `;
 }
 
 async function loadGA4Analytics(period = activePeriod) {

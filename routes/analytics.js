@@ -151,9 +151,32 @@ router.get('/ga4', requireAdmin, async (req, res) => {
         { name: 'userEngagementDuration' }
       ]
     });
+    console.log('[GA4 Summary Report Metadata]', {
+      rowCount: summary.rowCount,
+      metadata: summary.metadata,
+      propertyQuota: summary.propertyQuota
+    });
 
     const values = summary.rows?.[0]?.metricValues || [];
     const number = index => Number(values[index]?.value || 0);
+
+    // TEMP: Compare sessions-only summary against multi-metric summary
+    const [sessionsOnlyReport] = await client.runReport({
+      property,
+      dateRanges,
+      metrics: [{ name: 'sessions' }]
+    });
+
+    const sessionsOnly = Number(
+      sessionsOnlyReport.rows?.[0]?.metricValues?.[0]?.value || 0
+    );
+
+    console.log('[GA4 Sessions-Only Summary Diagnostic]', {
+      multiMetricSummary: number(4),
+      sessionsOnlySummary: sessionsOnly,
+      difference: sessionsOnly - number(4),
+      metadata: sessionsOnlyReport.metadata
+    });
 
     // Daily report: chart values, not used to calculate unique period totals.
     const [daily] = await client.runReport({
@@ -183,33 +206,205 @@ router.get('/ga4', requireAdmin, async (req, res) => {
       };
     });
 
-    // Traffic sources: sessions grouped by GA4 default channel.
-    const [sourceReport] = await client.runReport({
-      property,
-      dateRanges,
-      dimensions: [{ name: 'sessionDefaultChannelGroup' }],
-      metrics: [{ name: 'sessions' }],
-      orderBys: [
-        { metric: { metricName: 'sessions' }, desc: true }
-      ],
-      limit: 10
+    // Retrieve all traffic-source rows using pagination.
+    const sourceRows = [];
+    let sourceOffset = 0;
+    let sourceRowCount = Infinity;
+
+    while (sourceOffset < sourceRowCount) {
+      const [sourceReport] = await client.runReport({
+        property,
+        dateRanges,
+        dimensions: [
+          { name: 'sessionSource' },
+          { name: 'sessionMedium' },
+          { name: 'sessionDefaultChannelGroup' }
+        ],
+        metrics: [{ name: 'sessions' }],
+        orderBys: [
+          { metric: { metricName: 'sessions' }, desc: true }
+        ],
+        limit: 10000,
+        offset: sourceOffset
+      });
+
+      if (sourceOffset === 0) {
+        console.log('[GA4 Source Report Metadata]', {
+          rowCount: sourceReport.rowCount,
+          metadata: sourceReport.metadata,
+          propertyQuota: sourceReport.propertyQuota
+        });
+      }
+
+      const pageRows = sourceReport.rows || [];
+
+      sourceRows.push(...pageRows);
+      sourceRowCount = Number(sourceReport.rowCount || 0);
+      sourceOffset += pageRows.length;
+
+      if (pageRows.length === 0) break;
+    }
+
+    // TEMP: Isolate GA4 session totals by dimension
+    const dimensionTests = [
+      ['sessionSource'],
+      ['sessionMedium'],
+      ['sessionDefaultChannelGroup'],
+      ['sessionSource', 'sessionMedium']
+    ];
+
+    for (const dimensions of dimensionTests) {
+      const [report] = await client.runReport({
+        property,
+        dateRanges,
+        dimensions: dimensions.map(name => ({ name })),
+        metrics: [{ name: 'sessions' }],
+        limit: 10000
+      });
+
+      const rows = report.rows || [];
+
+      const total = rows.reduce(
+        (sum, row) =>
+          sum + Number(row.metricValues?.[0]?.value || 0),
+        0
+      );
+
+      console.log('[GA4 Dimension Diagnostic]', {
+        dimensions,
+        rowCount: report.rowCount,
+        fetchedRows: rows.length,
+        totalSessions: total,
+        differenceFromSummary: number(4) - total,
+        metadata: report.metadata
+      });
+    }
+
+    const sourceCategories = {
+      direct: 0,
+      google: 0,
+      instagram: 0,
+      facebook: 0,
+      linkedin: 0,
+      youtube: 0,
+      whatsapp: 0,
+      ai: 0,
+      unassigned: 0
+    };
+
+    sourceRows.forEach(row => {
+      const source = String(row.dimensionValues?.[0]?.value || '')
+        .toLowerCase().trim();
+      const medium = String(row.dimensionValues?.[1]?.value || '')
+        .toLowerCase().trim();
+      const channel = String(row.dimensionValues?.[2]?.value || '')
+        .toLowerCase().trim();
+      const sessions = Number(row.metricValues?.[0]?.value || 0);
+
+      let category = 'unassigned';
+
+      // Direct traffic: no identifiable source.
+      if (source === '(direct)' || medium === '(none)') {
+        category = 'direct';
+      }
+
+      // Google organic search is separate from Direct.
+      else if (
+        (source === 'google' || source.endsWith('.google.com')) &&
+        medium === 'organic'
+      ) {
+        category = 'google';
+      }
+
+      // Social platforms: includes both referrals and tracked profile links.
+      else if (
+        /instagram|l\.instagram/.test(source)
+      ) {
+        category = 'instagram';
+      } else if (
+        /facebook|fb\.com/.test(source)
+      ) {
+        category = 'facebook';
+      } else if (
+        /linkedin|lnkd\.in/.test(source)
+      ) {
+        category = 'linkedin';
+      } else if (
+        /youtube|youtu\.be/.test(source)
+      ) {
+        category = 'youtube';
+      } else if (
+        /whatsapp|wa\.me/.test(source)
+      ) {
+        category = 'whatsapp';
+      }
+
+      // GA4 custom channel and common AI-assistant referrers.
+      else if (
+        channel === 'ai assistant' ||
+        /chatgpt|openai|perplexity|claude|gemini|copilot/.test(source)
+      ) {
+        category = 'ai';
+      }
+
+      // Preserve GA4's Unassigned traffic and any other unclassified sources.
+      else if (
+        channel === 'unassigned' ||
+        source === '(not set)' ||
+        !source
+      ) {
+        category = 'unassigned';
+      }
+
+      sourceCategories[category] += sessions;
     });
 
-    const sourceRows = (sourceReport.rows || []).map(row => ({
-      channel: row.dimensionValues?.[0]?.value || '(not set)',
-      sessions: Number(row.metricValues?.[0]?.value || 0)
-    }));
+    const sourceLabels = {
+      direct: 'Direct',
+      google: 'Google Search',
+      instagram: 'Instagram',
+      facebook: 'Facebook',
+      linkedin: 'LinkedIn',
+      youtube: 'YouTube',
+      whatsapp: 'WhatsApp',
+      ai: 'AI Assistant',
+      unassigned: 'Unassigned'
+    };
 
-    const totalSourceSessions = sourceRows.reduce(
-      (sum, row) => sum + row.sessions, 0
+    const totalSourceSessions = Object.values(sourceCategories)
+      .reduce((sum, sessions) => sum + sessions, 0);
+
+    // GA4 session reconciliation diagnostics
+    const summarySessions = number(4);
+
+    console.log('[GA4 Session Reconciliation]', {
+      period,
+      summarySessions,
+      sourceRowCount,
+      fetchedRows: sourceRows.length,
+      totalSourceSessions,
+      difference: summarySessions - totalSourceSessions,
+      sourceCategories
+    });
+
+    console.table(
+      sourceRows.map(row => ({
+        source: row.dimensionValues?.[0]?.value,
+        medium: row.dimensionValues?.[1]?.value,
+        channel: row.dimensionValues?.[2]?.value,
+        sessions: Number(row.metricValues?.[0]?.value || 0)
+      }))
     );
 
-    const trafficSources = sourceRows.map(row => ({
-      ...row,
-      percentage: totalSourceSessions
-        ? Number((row.sessions / totalSourceSessions * 100).toFixed(2))
-        : 0
-    }));
+    const trafficSources = Object.entries(sourceCategories).map(
+      ([key, sessions]) => ({
+        channel: sourceLabels[key],
+        sessions,
+        percentage: totalSourceSessions
+          ? Number((sessions / totalSourceSessions * 100).toFixed(2))
+          : 0
+      })
+    );
 
     res.set('Cache-Control', 'private, no-store');
 
