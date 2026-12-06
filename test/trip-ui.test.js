@@ -7,6 +7,29 @@ const vm = require('node:vm');
 const publicDir = path.join(__dirname, '..', 'public');
 const helpers = fs.readFileSync(path.join(publicDir, 'trip-ui.js'), 'utf8');
 
+test('public pages and admin messages render correct UTF-8 symbols', () => {
+  for (const filename of ['index.html', 'upcoming-trips.html']) {
+    const html = fs.readFileSync(path.join(publicDir, filename), 'utf8');
+
+    assert.match(html, /<meta charset="UTF-8">/);
+    assert.match(html, /content:"•"/);
+    assert.match(html, /🗓️ Itinerary/);
+    assert.doesNotMatch(html, /â(?:€|œ)|ðŸ|Ã‚|Â·|\uFFFD/);
+  }
+
+  const homepage = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  assert.match(homepage, /We’ll Handle the Rest/);
+  assert.match(homepage, /textContent\.replace\('🗓️',''\)/);
+
+  // Admin success-toast messages must use valid UTF-8 checkmarks.
+  const admin = fs.readFileSync(path.join(publicDir, 'admin.html'), 'utf8');
+
+  assert.match(admin, /Trip saved ✓/);
+  assert.match(admin, /Saved as Draft ✓/);
+  assert.match(admin, /Trip published ✓/);
+  assert.match(admin, /Trip created & published ✓/);
+});
+
 test('admin traffic renderer shows consolidated categories and percentages', () => {
   const html = fs.readFileSync(path.join(publicDir, 'admin.html'), 'utf8');
   const start = html.indexOf('function renderGA4TrafficSources(sources) {');

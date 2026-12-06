@@ -1275,7 +1275,7 @@ async function ngSaveDraft(){
     showPage(target,true);
     loadTripsFromAPI();
 
-    showToast(wasLive?'Trip saved âœ"':'Saved as Draft âœ"','success');
+    showToast(wasLive?'Trip saved ✓':'Saved as Draft ✓','success');
 
   } catch(e) {
     showToast('Save failed: '+e.message,'error');
@@ -2472,7 +2472,7 @@ async function saveTripEdit(saveStatus){
     showPage('trips');
     loadTripsFromAPI();
 
-    showToast(resolvedStatus==='upcoming'?(isEdit?'Trip published âœ"':'Trip created & published âœ"'):(isEdit?'Saved as Draft âœ"':'Trip saved as Draft âœ"'),'success');
+    showToast(resolvedStatus==='upcoming'?(isEdit?'Trip published ✓':'Trip created & published ✓'):(isEdit?'Saved as Draft ✓':'Trip saved as Draft ✓'),'success');
 
   } catch(e) {
     showToast('Save failed: '+e.message,'error');
