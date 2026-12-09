@@ -385,12 +385,13 @@ test('publication, shared booking routing and full-group completion', async t =>
   // Keep the trip editable to exercise the completed-group removal guard.
   await db('trips').where({ id: past.body.id }).update({ status: 'upcoming' });
 
-  // A completed departure must not be removable through trip date edits.
+  // Dropping a past date from the list must not delete its departure, and
+  // must not block the save — the row is retained as history.
   assert.equal(
     (await request(`/api/trips/${past.body.id}`, 'PUT', {
       dates: ['02 Jan, 2000'],
     }, true)).status,
-    400
+    200
   );
 
   assert.ok(await db('departures').where({ id: pastDeparture.id }).first());

@@ -12,7 +12,9 @@ const {
   groupCode,
   durationDays,
   lockTrip,
-  lockDeparture
+  lockDeparture,
+  parseDate,
+  todayIndia
 } = require('../lib/departures');
 const { requireAdmin } = require('../lib/auth');
 
@@ -258,7 +260,19 @@ router.get('/', requireAdmin, async (req, res) => {
 router.get('/public', async (req, res) => {
   try {
     const trips = await db('trips').whereIn('status', ['upcoming', 'active']);
-    res.json(trips.map(serialize));
+    // Past departures stay on the trip in the admin form because they carry
+    // booking and archive history, but they must never reach customers: a
+    // stale chip is misleading and booking one is rejected anyway. Today's
+    // departure is kept, matching the booking rule in routes/bookings.js.
+    const today = todayIndia();
+    res.json(trips.map(trip => {
+      const t = serialize(trip);
+      t.dates = t.dates.filter(label => {
+        const date = parseDate(label);
+        return !date || date >= today;
+      });
+      return t;
+    }));
   } catch (err) {
     sendServerError(res, 'list public trips', err);
   }
