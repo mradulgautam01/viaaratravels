@@ -30,9 +30,13 @@ const TRIP_FIELDS = new Set([
   'departureCities', 'itinerary', 'included', 'inclusions',
   'exclusions', 'tags', 'images', 'dates', 'availType',
   'seats', 'dateSeats', 'completed', 'intensity',
-  'special', 'status', 'itineraryPdfUrl', 'itineraryPdfName',
+  'special', 'specialOrder', 'status', 'itineraryPdfUrl', 'itineraryPdfName',
   'itineraryPdfSize'
 ]);
+
+// Homepage "Specials" shelf holds positions 1..SPECIALS_LIMIT. Keep in sync
+// with the picker in public/admin.html and the slice in public/index.html.
+const SPECIALS_LIMIT = 6;
 
 const TRIP_STATUSES = new Set([
   'draft', 'upcoming', 'active', 'archived', 'completed'
@@ -171,6 +175,14 @@ function validateTripBody(body, { isUpdate = false } = {}) {
     return 'special must be a boolean';
   }
 
+  if (body.specialOrder !== undefined && body.specialOrder !== null) {
+    const position = body.specialOrder;
+    if (typeof position !== 'number' || !Number.isInteger(position) ||
+        position < 1 || position > SPECIALS_LIMIT) {
+      return `specialOrder must be null or an integer from 1 to ${SPECIALS_LIMIT}`;
+    }
+  }
+
   if (body.status === 'completed' && !isUpdate) {
     return 'A trip can be completed only after its full departure groups have finished';
   }
@@ -195,7 +207,10 @@ function serialize(trip) {
   // Rename inclusions → included so the frontend field name matches
   t.included = t.inclusions || [];
   delete t.inclusions;
-  t.special = !!t.special;
+  // specialOrder is authoritative; `special` is derived so a stored boolean
+  // can never disagree with the shelf position the homepage actually sorts by.
+  t.specialOrder = t.specialOrder == null ? null : Number(t.specialOrder);
+  t.special = t.specialOrder !== null;
   t.displayTripId = t.tripId || templateId(t.prefix || getPrefixForTrip(t));
   return t;
 }
@@ -259,20 +274,42 @@ router.get('/', requireAdmin, async (req, res) => {
 // ── GET /api/trips/public — only upcoming + special ──────────
 router.get('/public', async (req, res) => {
   try {
-    const trips = await db('trips').whereIn('status', ['upcoming', 'active']);
+    // created_at order is the tie-breaker below: Array#sort is stable, so
+    // trips leaving on the same day keep newest-first order.
+    const trips = await db('trips')
+      .whereIn('status', ['upcoming', 'active'])
+      .orderBy('created_at', 'desc');
+
     // Past departures stay on the trip in the admin form because they carry
     // booking and archive history, but they must never reach customers: a
     // stale chip is misleading and booking one is rejected anyway. Today's
     // departure is kept, matching the booking rule in routes/bookings.js.
     const today = todayIndia();
-    res.json(trips.map(trip => {
+    const FAR_FUTURE = '9999-12-31';
+
+    const payload = trips.map(trip => {
       const t = serialize(trip);
-      t.dates = t.dates.filter(label => {
-        const date = parseDate(label);
-        return !date || date >= today;
-      });
+      // Dates are stored in the order the admin added them, which is not
+      // necessarily chronological, so sort as well as filter. Everything
+      // downstream treats dates[0] as "next departure" — the card's date, the
+      // enquiry message, the ordering below — and that is only true once
+      // sorted. Labels that cannot be parsed are kept, but sort last.
+      t.dates = t.dates
+        .map(label => ({ label, date: parseDate(label) || FAR_FUTURE }))
+        .filter(d => d.date >= today)
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map(d => d.label);
       return t;
-    }));
+    });
+
+    // Nearest departure first. This is the order the homepage falls back to
+    // when no trip has been given a Specials position, and the order the
+    // upcoming-trips listing renders in.
+    const nextDeparture = t =>
+      (t.dates.length && parseDate(t.dates[0])) || FAR_FUTURE;
+    payload.sort((a, b) => nextDeparture(a).localeCompare(nextDeparture(b)));
+
+    res.json(payload);
   } catch (err) {
     sendServerError(res, 'list public trips', err);
   }
@@ -360,6 +397,10 @@ router.post('/', requireAdmin, async (req, res) => {
     delete body.id;
     delete body.tripId;
     delete body.displayTripId;
+    // The shelf position is assigned only through the inventory picker, and
+    // `special` is derived from it, so neither is accepted at creation.
+    delete body.special;
+    delete body.specialOrder;
     if (body.status === 'completed') {
       return res.status(400).json({ error: 'A trip can be completed only after its full departure groups have finished' });
     }
@@ -370,6 +411,7 @@ router.post('/', requireAdmin, async (req, res) => {
       tripId: null,          // placeholder until instance is resolved
       status: 'draft',
       special: false,
+      specialOrder: null,
       ...body,
       created_at: db.fn.now(),
       updated_at: db.fn.now(),
@@ -404,6 +446,9 @@ router.put('/:id', requireAdmin, async (req, res) => {
     delete body.id;
     delete body.tripId;
     delete body.displayTripId;
+    // Derived from specialOrder on read, so a stale boolean echoed back by the
+    // trip form must never overwrite the position the picker assigned.
+    delete body.special;
 
     const update = { ...body, updated_at: db.fn.now() };
 
@@ -493,6 +538,43 @@ router.put('/:id', requireAdmin, async (req, res) => {
           throw err;
         }
       }
+      // ── Specials shelf position ──────────────────────────────────
+      // Positions are unique. Assigning one that is already taken swaps the
+      // two trips rather than silently pushing the occupant off the homepage,
+      // and the admin picker names who moved. Resolved server-side so two
+      // admins cannot both land on the same position.
+      if (update.specialOrder !== undefined) {
+        const position = update.specialOrder === null ? null : Number(update.specialOrder);
+        update.specialOrder = position;
+
+        if (position !== null) {
+          const occupant = await trx('trips')
+            .where({ specialOrder: position })
+            .whereNot({ id: req.params.id })
+            .first('id');
+
+          if (occupant) {
+            // Lock both rows in a fixed id order so concurrent swaps of the
+            // same pair cannot deadlock against each other.
+            for (const id of [req.params.id, occupant.id].sort()) {
+              if (!(await lockTrip(trx, id))) {
+                const err = new Error('Trip changed while reordering specials; please retry');
+                err.status = 409;
+                throw err;
+              }
+            }
+            // The occupant inherits whatever position this trip held, which is
+            // null when the trip is arriving from outside the shelf.
+            await trx('trips')
+              .where({ id: occupant.id })
+              .update({
+                specialOrder: currentTrip.specialOrder == null ? null : Number(currentTrip.specialOrder),
+                updated_at: trx.fn.now()
+              });
+          }
+        }
+      }
+
       await trx('trips').where({ id: req.params.id }).update(update);
       const trip = await trx('trips').where({ id: req.params.id }).first();
       if (['upcoming', 'active'].includes(trip.status)) await syncDepartures(trx, trip);

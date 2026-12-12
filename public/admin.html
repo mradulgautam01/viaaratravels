@@ -511,6 +511,19 @@ td:first-child{padding-left:1.125rem;}
 .star-btn{background:none;border:none;cursor:pointer;font-size:1.25rem;line-height:1;padding:0.2rem;transition:transform 0.15s;opacity:0.35;}
 .star-btn:hover{transform:scale(1.2);opacity:1;}
 .star-btn.starred{opacity:1;}
+.star-btn .sp-rank{font-size:0.6875rem;font-weight:700;color:var(--text-m);vertical-align:super;margin-left:1px;}
+.sp-menu{min-width:270px;}
+.sp-head{padding:0.5rem 0.875rem 0.35rem;font-size:0.6875rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--text-s);}
+.sp-menu a{justify-content:flex-start;gap:0.5rem;}
+.sp-menu a.sp-mine{background:var(--green-bg);}
+.sp-num{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#f0f0f0;font-size:0.6875rem;font-weight:700;flex:none;}
+.sp-mine .sp-num{background:var(--green);color:#fff;}
+.sp-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sp-check{color:var(--green);font-weight:700;}
+.sp-dead{color:var(--text-s);font-size:0.75rem;}
+.sp-empty{color:var(--text-s);}
+.sp-note{padding:0.5rem 0.875rem;font-size:0.75rem;color:#92400e;background:#fef3c7;border-top:1px solid var(--border);white-space:normal;}
+.sp-count{font-weight:600;color:var(--text-m);}
 
 .actions-menu.open-up{top:auto;bottom:calc(100% + 3px);}
 
@@ -750,7 +763,7 @@ td:first-child{padding-left:1.125rem;}
 
         <!-- ═══ TRIPS ═══ -->
         <div class="page" id="page-trips">
-          <div class="page-header"><h1>Trips Inventory</h1><p>Manage listings, dates, prices and status</p></div>
+          <div class="page-header"><h1>Trips Inventory</h1><p>Manage listings, dates, prices and status <span class="sp-count" id="specialsCount"></span></p></div>
           <div class="analytics-strip" id="analyticsStrip"></div>
           <div class="toolbar">
             <div class="toolbar-left">
@@ -1659,6 +1672,9 @@ function renderTrips(filter){
     `<div class="analytic-card"><div class="analytic-icon">&#128065;</div><div><div class="analytic-meta">Most Viewed &middot; ${PL}</div><div class="analytic-name">${sorted[0]?sorted[0].title:'&#8212;'}</div><div class="analytic-val">${sorted[0]?perfMap[sorted[0].id].views+' views':'&#8212;'}</div></div></div>`+
     `<div class="analytic-card"><div class="analytic-icon">&#128073;</div><div><div class="analytic-meta">Most Clicked &middot; ${PL}</div><div class="analytic-name">${topClicked?topClicked.title:'&#8212;'}</div><div class="analytic-val">${topClicked?perfMap[topClicked.id].clicks+' clicks':'&#8212;'}</div></div></div>`+
     `<div class="analytic-period-toggle"><button class="${analyticsPeriod===7?'active':''}" onclick="setAnalyticsPeriod(7)">7D</button><button class="${analyticsPeriod===14?'active':''}" onclick="setAnalyticsPeriod(14)">14D</button><button class="${analyticsPeriod===30?'active':''}" onclick="setAnalyticsPeriod(30)">30D</button></div>`;
+  const specialsUsed=getTrips().filter(t=>t.specialOrder).length;
+  const spCount=document.getElementById('specialsCount');
+  if(spCount)spCount.textContent='· Specials '+specialsUsed+'/'+SPECIALS_LIMIT;
   const archivedFiltered=filtered.filter(t=>t.status==='archived');
   if(!activeFiltered.length){document.getElementById('tripsTable').innerHTML=`<tr><td colspan="12"><div class="empty-state"><div class="es-icon">&#128269;</div><h3>No trips found</h3><p>Try a different search term.</p></div></td></tr>`;}
   else{document.getElementById('tripsTable').innerHTML=activeFiltered.map(t=>{
@@ -1698,7 +1714,10 @@ function renderTrips(filter){
       <td><span class="td-radio" onclick="this.classList.toggle('checked')"></span></td>
       <td style="text-align:center;">${liveDot}</td>
       <td style="text-align:center;">
-        <button class="star-btn ${t.special?'starred':''}" onclick="toggleSpecial('${t.id}')" title="${t.special?'Remove from Specials':'Mark as Special'}">${t.special?'&#11088;':'&#9734;'}</button>
+        <div class="actions-menu-wrap" style="display:inline-block;">
+          <button class="star-btn ${t.special?'starred':''}" onclick="toggleMenu(this)" title="${t.special?'Specials position '+t.specialOrder:'Add to Specials'}">${t.special?'&#11088;<span class="sp-rank">'+t.specialOrder+'</span>':'&#9734;'}</button>
+          ${specialsMenu(t)}
+        </div>
       </td>
       <td><img class="td-img" src="${img}" alt="" onerror="this.style.display='none'"></td>
       <td>
@@ -2268,10 +2287,50 @@ function cloneTrip(id){
     .then(()=>{loadTripsFromAPI();showToast('Trip cloned as draft','success');})
     .catch(e=>showToast('Error: '+e.message,'error'));
 }
-function toggleSpecial(id){
-  const t=getTrips().find(x=>x.id===id);if(!t)return;
-  tripsApiCall('PUT','/'+id,{special:!t.special})
-    .then(()=>{loadTripsFromAPI();showToast(t.special?'Removed from Specials':'Marked as Special ⭐','success');})
+// Must match SPECIALS_LIMIT in routes/trips.js and public/index.html.
+const SPECIALS_LIMIT=6;
+
+/* The homepage Specials shelf is managed from here: a trip's position
+   (1..SPECIALS_LIMIT) is its slot on that shelf. Slots are usually all taken,
+   so picking an occupied one swaps the two trips — the server performs the swap
+   in one transaction, and this menu names who holds each slot so a trip is
+   never displaced invisibly. */
+function specialsMenu(t){
+  const trips=getTrips();
+  let rows='';
+  for(let n=1;n<=SPECIALS_LIMIT;n++){
+    const holder=trips.find(x=>x.specialOrder===n);
+    const mine=!!holder&&holder.id===t.id;
+    const live=holder&&(holder.status==='upcoming'||holder.status==='active');
+    const label=holder
+      ?escHtml(holder.title)+(live?'':' <span class="sp-dead">('+escHtml(holder.status||'draft')+')</span>')
+      :'<span class="sp-empty">&#8212; empty &#8212;</span>';
+    rows+='<a'+(mine?' class="sp-mine"':'')+' onclick="closeMenus();setSpecialOrder(\''+t.id+'\','+n+')">'+
+      '<span class="sp-num">'+n+'</span><span class="sp-title">'+label+'</span>'+
+      (mine?'<span class="sp-check">&#10003;</span>':'')+'</a>';
+  }
+  const isLive=t.status==='upcoming'||t.status==='active';
+  const note=isLive?'':'<div class="sp-note">This trip is a '+escHtml(t.status||'draft')+
+    ' &mdash; it will not appear on the homepage until it is published.</div>';
+  return '<div class="actions-menu sp-menu">'+
+    '<div class="sp-head">Specials position</div>'+rows+
+    (t.special?'<hr class="am-divider"><a class="am-orange" onclick="closeMenus();setSpecialOrder(\''+t.id+'\',null)"><span class="am-icon">&#10005;</span> Remove from Specials</a>':'')+
+    note+'</div>';
+}
+
+function setSpecialOrder(id,position){
+  const trips=getTrips();
+  const t=trips.find(x=>x.id===id);if(!t)return;
+  if(position!==null&&t.specialOrder===position)return;   // already in that slot
+  const occupant=position===null?null:trips.find(x=>x.specialOrder===position&&x.id!==id);
+  tripsApiCall('PUT','/'+id,{specialOrder:position})
+    .then(()=>{
+      loadTripsFromAPI();
+      showToast(
+        position===null?'Removed from Specials':
+        occupant?'Specials #'+position+' — swapped with '+occupant.title:
+        'Marked as Special #'+position+' ⭐','success');
+    })
     .catch(e=>showToast('Error: '+e.message,'error'));
 }
 

@@ -219,10 +219,11 @@ test('publication, shared booking routing and full-group completion', async t =>
     400
   );
 
-  // Partial updates must remain supported.
+  // Partial updates must remain supported. `special` is derived from the
+  // shelf position now, so assigning the position is what sets it.
   assert.equal(
     (await request(`/api/trips/${draft.body.id}`, 'PUT', {
-      special: true
+      specialOrder: 1
     }, true)).status,
     200
   );

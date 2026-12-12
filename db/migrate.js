@@ -64,6 +64,47 @@ async function migrate() {
     }
   }
 
+  // ── trips.specialOrder ───────────────────────────────────────
+  // Position on the homepage "Specials" shelf (1..6). NULL = not on it.
+  // Single source of truth: routes/trips.js derives `special` from this,
+  // so the two can never drift apart.
+  if (!(await db.schema.hasColumn('trips', 'specialOrder'))) {
+    await db.schema.alterTable('trips', table => {
+      table.integer('specialOrder').nullable();
+    });
+    console.log('Added trips.specialOrder');
+
+    // Backfill already-starred trips as 1..6, soonest departure first, so the
+    // shelf has a sensible order on day one rather than an arbitrary one.
+    const { parseDate, todayIndia } = require('../lib/departures');
+    const today = todayIndia();
+    const nextDeparture = trip => {
+      let dates = trip.dates;
+      if (typeof dates === 'string') {
+        try { dates = JSON.parse(dates); } catch { dates = []; }
+      }
+      const future = (dates || []).map(parseDate).filter(d => d && d >= today).sort();
+      return future[0] || '9999-12-31';
+    };
+    // Ties are the norm here — several trips share the same Friday slot — so
+    // break them by inventory order (newest first, as the admin table lists
+    // them) rather than leaving it to the database's arbitrary row order.
+    // Array.prototype.sort is stable, so the secondary order survives.
+    const starred = (await db('trips').where({ special: true }).orderBy('created_at', 'desc'))
+      .sort((a, b) => nextDeparture(a).localeCompare(nextDeparture(b)));
+
+    if (starred.length > 6) {
+      console.log(`  ! ${starred.length} trips were starred but only 6 fit; the rest were cleared.`);
+    }
+    let position = 0;
+    for (const trip of starred) {
+      if (position >= 6) break;
+      position += 1;
+      await db('trips').where({ id: trip.id }).update({ specialOrder: position });
+    }
+    if (position) console.log(`Backfilled specialOrder for ${position} trips`);
+  }
+
   // ── trip_instances ───────────────────────────────────────────
   // One row per (trip × departure date) once the date has passed.
   // instanceId format: DEH061126A
