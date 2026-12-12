@@ -736,13 +736,34 @@
     }
 
     .trip-batch-list {
-      /* A fixed two-column grid rather than wrapping flex: chip widths vary
-         with the weekday, so flex wrapped two per row on one card and three on
-         the next. The grid keeps every card's batch block identical. Paired
-         with the six-chip cap in the card markup, that is a tidy 2 x 3. */
+      /* A fixed grid rather than wrapping flex: chip width varies with the
+         weekday text, so flex wrapped three per row on one card and two on the
+         next, leaving the row ragged. A fixed column count keeps every card's
+         batch block identical. With the six-chip cap in the card markup this
+         is a 3 x 2 block.
+
+         Three columns only fit while the card is wide enough. The container
+         caps at 1200px and the card grid is 3-up with 24px gaps, so cards are
+         ~384px and a chip needs ~116px: it fits, but with little to spare.
+         Below that the card narrows faster than the chip does, so the column
+         count steps down instead of letting the dates overflow. */
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    /* 3-up cards below the container cap are too narrow for three chips. */
+    @media (max-width: 1250px) {
+      .trip-batch-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Cards go 2-up and narrow; one chip per row is all that fits. */
+    @media (max-width: 640px) {
+      .trip-batch-list {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     .trip-batch-chip {
@@ -755,6 +776,12 @@
       font-weight: 600;
       text-align: center;
       white-space: nowrap;
+    }
+
+    /* Trimmed from 12px so three chips clear a 384px card. */
+    .trip-batch-list .trip-batch-chip {
+      padding-left: 8px;
+      padding-right: 8px;
     }
 
     /* View Trip */
