@@ -229,8 +229,14 @@ timestamp as the UTC it is; `routes/leads.js` uses it for the CSV date column.
 `service-account file under secrets/` on the box, so it exits 1 before doing
 anything. Until `secrets/` is gitignored, deploy manually:
 
+The host address, SSH key path, app directory and pm2 process name are
+recorded as `DEPLOY_*` entries in `.env` on the maintainer machine, with the
+shape documented in `.env.example`. `.env` is gitignored, so the values stay
+out of this repository — look there rather than in the AWS console.
+
 ```bash
-ssh -i <path-to-key>.pem ubuntu@<ec2-host>
+# values from .env: DEPLOY_KEY, DEPLOY_USER, DEPLOY_HOST, DEPLOY_PATH
+ssh -i "$DEPLOY_KEY" "$DEPLOY_USER@$DEPLOY_HOST"
 cd /var/www/viaara
 git fetch origin
 git diff --stat HEAD origin/main      # confirm what is actually changing
