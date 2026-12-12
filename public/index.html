@@ -726,6 +726,8 @@
 
     /* Departure dates */
     .trip-batches {
+      /* Measured by the @container rules on .trip-batch-list below. */
+      container-type: inline-size;
       margin-bottom: 14px;
     }
 
@@ -742,28 +744,31 @@
          batch block identical. With the six-chip cap in the card markup this
          is a 3 x 2 block.
 
-         Three columns only fit while the card is wide enough. The container
-         caps at 1200px and the card grid is 3-up with 24px gaps, so cards are
-         ~384px and a chip needs ~116px: it fits, but with little to spare.
-         Below that the card narrows faster than the chip does, so the column
-         count steps down instead of letting the dates overflow. */
+         The column count follows the CARD's width, not the window's, because
+         those come apart: on a phone the card grid drops to one card per row,
+         so the card is WIDER there (~390px) than on a small tablet showing two
+         (~356px). Viewport media queries got that backwards and left phones
+         with one chip per row. .trip-batches is the container being measured. */
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
     }
 
-    /* 3-up cards below the container cap are too narrow for three chips. */
-    @media (max-width: 1250px) {
-      .trip-batch-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    /* The weekday is the least useful part of a batch chip and the widest
+       thing to drop. Hidden by default so three columns fit a ~285px card,
+       restored once the card can carry the full label. */
+    .chip-dow { display: none; }
+
+    @container (min-width: 370px) {
+      .chip-dow { display: inline; }
     }
 
-    /* Cards go 2-up and narrow; one chip per row is all that fits. */
-    @media (max-width: 640px) {
-      .trip-batch-list {
-        grid-template-columns: minmax(0, 1fr);
-      }
+    @container (max-width: 284px) {
+      .trip-batch-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @container (max-width: 187px) {
+      .trip-batch-list { grid-template-columns: minmax(0, 1fr); }
     }
 
     .trip-batch-chip {
@@ -1707,9 +1712,17 @@ function renderSpecials(){
     // same height and the chips form an even 2 x 3 block. Dates arrive from
     // /api/trips/public already filtered to today onwards and sorted, so these
     // are the soonest ones; the trip modal still lists every date.
+    // The weekday is wrapped so CSS can drop it on a narrow card, where it is
+    // the difference between three chips fitting and one per row.
+    const batchLabel = value => {
+      const parts = /^([A-Za-z]{3}),\s*(.+)$/.exec(value);
+      return parts
+        ? `<span class="chip-dow">${escapeTripText(parts[1])}, </span>${escapeTripText(parts[2])}`
+        : escapeTripText(value);
+    };
     const datesHtml = (Array.isArray(t.dates) ? t.dates : [])
       .slice(0, CARD_BATCH_LIMIT)
-      .map((d, index) => `<span class="trip-batch-chip${index === 0 ? ' trip-batch-chip-next' : ''}">${escapeTripText(d)}</span>`)
+      .map((d, index) => `<span class="trip-batch-chip${index === 0 ? ' trip-batch-chip-next' : ''}">${batchLabel(d)}</span>`)
       .join('');
     const tripId = escapeTripText(JSON.stringify(String(t.id == null ? '' : t.id)));
 
