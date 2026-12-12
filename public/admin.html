@@ -10,6 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <script src="/trip-ui.js"></script>
+<script src="/lead-filters.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
@@ -801,9 +802,31 @@ td:first-child{padding-left:1.125rem;}
         <!-- ═══ PLACEHOLDER PAGES ═══ -->
         <div class="page" id="page-offers"><div class="page-header"><h1>Offers</h1><p>Discounts and special deals</p></div><div class="empty-state"><div class="es-icon">&#127991;</div><h3>No offers yet</h3><p>Create promotional offers to attract more bookings.</p></div></div>
         <div class="page" id="page-leads">
-          <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
-            <div><h1>Leads</h1><p>Enquiries submitted from the website</p></div>
-            <button onclick="clearLeads()" style="background:none;border:1.5px solid var(--border);border-radius:8px;padding:0.45rem 1rem;font-size:0.8125rem;color:var(--text-m);cursor:pointer;font-family:inherit;">Clear All</button>
+          <div class="page-header"><h1>Leads</h1><p>Enquiries submitted from the website</p></div>
+          <div id="leadsFilterBar" style="display:none;align-items:center;gap:0.9rem;flex-wrap:wrap;padding:0 2rem 1rem;">
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <span style="font-size:0.8125rem;color:var(--text-m);font-weight:500;">Trip</span>
+              <select id="leadFilterTripSel" onchange="applyLeadFilter('trip',this.value)" style="font-size:0.8125rem;padding:0.3rem 0.6rem;border-radius:7px;border:1px solid var(--border);background:#fff;font-family:'DM Sans',sans-serif;cursor:pointer;"><option value="">All Trips</option></select>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <span style="font-size:0.8125rem;color:var(--text-m);font-weight:500;">Status</span>
+              <select id="leadFilterStatusSel" onchange="applyLeadFilter('status',this.value)" style="font-size:0.8125rem;padding:0.3rem 0.6rem;border-radius:7px;border:1px solid var(--border);background:#fff;font-family:'DM Sans',sans-serif;cursor:pointer;">
+                <option value="">All Statuses</option>
+                <option value="New">New</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Converted">Converted</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <span style="font-size:0.8125rem;color:var(--text-m);font-weight:500;">From</span>
+              <input type="date" id="leadFilterFrom" onchange="applyLeadFilter('from',this.value)" style="font-size:0.8125rem;padding:0.3rem 0.6rem;border-radius:7px;border:1px solid var(--border);background:#fff;font-family:'DM Sans',sans-serif;cursor:pointer;">
+              <span style="font-size:0.8125rem;color:var(--text-m);font-weight:500;">To</span>
+              <input type="date" id="leadFilterTo" onchange="applyLeadFilter('to',this.value)" style="font-size:0.8125rem;padding:0.3rem 0.6rem;border-radius:7px;border:1px solid var(--border);background:#fff;font-family:'DM Sans',sans-serif;cursor:pointer;">
+            </div>
+            <a href="#" id="leadFilterClear" onclick="event.preventDefault();clearLeadFilters()" style="font-size:0.8125rem;color:var(--green);font-weight:500;display:none;">&#10005; Clear filters</a>
+            <span id="leadFilterCount" style="margin-left:auto;font-size:0.8125rem;color:var(--text-m);"></span>
+            <button id="leadExportBtn" onclick="exportLeads()" style="background:none;border:1.5px solid var(--border);border-radius:8px;padding:0.4rem 0.9rem;font-size:0.8125rem;color:var(--text-m);cursor:pointer;font-family:inherit;white-space:nowrap;">&#11015; Export CSV</button>
           </div>
           <div id="leadsTableWrap" style="padding:0 2rem 2rem;"></div>
         </div>
@@ -3439,7 +3462,6 @@ let _leadsState='idle'; // idle | loading | loaded | error
 let _leadsError='';
 let _leadsLoadSeq=0;
 const _leadsBusy=new Set(); // lead IDs with an update/delete in flight
-let _leadsBulkBusy=false;
 
 function setLeadsBadge(n){
   const badge=document.querySelector('.sb-item[data-page="leads"] .sb-badge');
@@ -3480,9 +3502,86 @@ async function loadLeads(){
   }
   renderLeads();
 }
+let leadFilterTrip='', leadFilterStatus='', leadFilterFrom='', leadFilterTo='';
+
+/* leadMatchesFilters and leadFiltersActive come from /lead-filters.js, which
+   routes/leads.js loads as well. The exported file is produced by the server
+   from the same rule, so it cannot select a different set from this table. */
+function currentLeadFilters(){
+  return {trip:leadFilterTrip,status:leadFilterStatus,from:leadFilterFrom,to:leadFilterTo};
+}
+
+function filteredLeads(){
+  const filters=currentLeadFilters();
+  return _leads.filter(l=>leadMatchesFilters(l,filters));
+}
+
+/* The export is a plain link to the server, carrying the filters as query
+   parameters. Deliberately not built in the browser from _leads: the day this
+   list is paginated, a browser-side export would quietly write a file holding
+   only the loaded page. */
+function exportLeads(){
+  const filters=currentLeadFilters();
+  const params=new URLSearchParams();
+  for(const key of ['trip','status','from','to'])if(filters[key])params.set(key,filters[key]);
+  const query=params.toString();
+  const link=document.createElement('a');
+  link.href='/api/leads/export.csv'+(query?'?'+query:'');
+  link.download='';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  showToast('Preparing your download…','success');
+}
+
+function applyLeadFilter(type,val){
+  if(type==='trip')leadFilterTrip=val;
+  else if(type==='status')leadFilterStatus=val;
+  else if(type==='from')leadFilterFrom=val;
+  else if(type==='to')leadFilterTo=val;
+  renderLeads();
+}
+
+function clearLeadFilters(){
+  leadFilterTrip='';leadFilterStatus='';leadFilterFrom='';leadFilterTo='';
+  const from=document.getElementById('leadFilterFrom');if(from)from.value='';
+  const to=document.getElementById('leadFilterTo');if(to)to.value='';
+  renderLeads();
+}
+
+function syncLeadFilterBar(total,shown){
+  const tripSel=document.getElementById('leadFilterTripSel');
+  if(tripSel){
+    /* Built from the leads themselves, not the trips table: a lead keeps the
+       trip title as it read at enquiry time, and some of those trips have since
+       been renamed or removed from inventory. */
+    const trips=[...new Set(_leads.map(l=>l.trip).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    if(leadFilterTrip&&!trips.includes(leadFilterTrip))trips.push(leadFilterTrip);
+    tripSel.innerHTML='<option value="">All Trips</option>'+
+      trips.map(t=>'<option value="'+escAttr(t)+'"'+(leadFilterTrip===t?' selected':'')+'>'+escHtml(t)+'</option>').join('');
+  }
+  const statusSel=document.getElementById('leadFilterStatusSel');
+  if(statusSel)statusSel.value=leadFilterStatus;
+  const active=leadFiltersActive(currentLeadFilters());
+  const clear=document.getElementById('leadFilterClear');
+  if(clear)clear.style.display=active?'':'none';
+  const count=document.getElementById('leadFilterCount');
+  if(count)count.textContent=active?'Showing '+shown+' of '+total:total+' lead'+(total===1?'':'s');
+  // Say what the download will contain, so the scope is never a guess.
+  const exportBtn=document.getElementById('leadExportBtn');
+  if(exportBtn){
+    exportBtn.textContent=active?'\u2b07 Export '+shown+(shown===1?' lead':' leads'):'\u2b07 Export all '+total;
+    exportBtn.disabled=!shown;
+    exportBtn.style.opacity=shown?'1':'0.5';
+    exportBtn.style.cursor=shown?'pointer':'not-allowed';
+  }
+}
+
 function renderLeads(){
   const wrap=document.getElementById('leadsTableWrap');
   if(!wrap)return;
+  const filterBar=document.getElementById('leadsFilterBar');
+  if(filterBar)filterBar.style.display=(_leadsState==='loaded'&&_leads.length)?'flex':'none';
   if(_leadsState==='loading'&&!_leads.length){
     wrap.innerHTML=`<div class="empty-state"><div class="es-icon">&#128101;</div><h3>Loading leads…</h3><p>Please wait.</p></div>`;
     return;
@@ -3491,10 +3590,16 @@ function renderLeads(){
     wrap.innerHTML=`<div class="empty-state"><div class="es-icon">&#9888;</div><h3>Could not load leads</h3><p>${escAttr(_leadsError)}</p><button onclick="loadLeads()" style="margin-top:1rem;background:none;border:1.5px solid var(--border);border-radius:8px;padding:0.45rem 1rem;font-size:0.8125rem;color:var(--text-m);cursor:pointer;font-family:inherit;">Retry</button></div>`;
     return;
   }
-  const leads=_leads;
-  if(_leadsState==='loaded')setLeadsBadge(leads.filter(l=>l.status==='New').length);
-  if(!leads.length){
+  // The sidebar badge counts every new lead, not just the visible ones.
+  if(_leadsState==='loaded')setLeadsBadge(_leads.filter(l=>l.status==='New').length);
+  if(!_leads.length){
     wrap.innerHTML=`<div class="empty-state"><div class="es-icon">&#128101;</div><h3>No leads yet</h3><p>When travellers submit an enquiry on the site, they'll appear here.</p></div>`;
+    return;
+  }
+  const leads=filteredLeads();
+  syncLeadFilterBar(_leads.length,leads.length);
+  if(!leads.length){
+    wrap.innerHTML=`<div class="empty-state"><div class="es-icon">&#128269;</div><h3>No leads match these filters</h3><p>Try a wider date range or a different trip.</p><button onclick="clearLeadFilters()" style="margin-top:1rem;background:none;border:1.5px solid var(--border);border-radius:8px;padding:0.45rem 1rem;font-size:0.8125rem;color:var(--text-m);cursor:pointer;font-family:inherit;">&#10005; Clear filters</button></div>`;
     return;
   }
   const statusColor={New:'#1f7a4a',Contacted:'#2563eb',Converted:'#7c3aed',Closed:'#888'};
@@ -3510,17 +3615,15 @@ function renderLeads(){
     .lead-msg{font-size:0.8125rem;color:var(--text-m);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .lead-status{display:inline-block;padding:0.25rem 0.75rem;border-radius:100px;font-size:0.75rem;font-weight:600;cursor:pointer;border:none;font-family:inherit;}
     .lead-date{font-size:0.8125rem;color:var(--text-m);white-space:nowrap;}
-    .lead-del{background:none;border:none;color:#ccc;cursor:pointer;font-size:1rem;padding:0.25rem 0.5rem;border-radius:6px;transition:color 0.2s;}
-    .lead-del:hover{color:#e53e3e;}
   </style>
   <table class="leads-table">
     <thead><tr>
-      <th>Name</th><th>Contact</th><th>Trip</th><th>Message</th><th>Date</th><th>Status</th><th></th>
+      <th>Name</th><th>Contact</th><th>Trip</th><th>Message</th><th>Date</th><th>Status</th>
     </tr></thead>
     <tbody>
       ${leads.map(l=>{
         const id=Number(l.id);
-        const busy=_leadsBusy.has(id)||_leadsBulkBusy;
+        const busy=_leadsBusy.has(id);
         const dis=busy?' disabled':'';
         const msg=l.message||'';
         return `<tr>
@@ -3535,7 +3638,6 @@ function renderLeads(){
             ${['New','Contacted','Converted','Closed'].map(s=>`<option value="${s}"${l.status===s?' selected':''}>${s}</option>`).join('')}
           </select>
         </td>
-        <td><button class="lead-del" onclick="deleteLead(${id})" title="Delete"${dis}>&#10005;</button></td>
       </tr>`;}).join('')}
     </tbody>
   </table>`;
@@ -3544,7 +3646,7 @@ async function updateLeadStatus(id,status,sel){
   const lead=_leads.find(l=>Number(l.id)===id);
   if(!lead)return;
   const previous=lead.status;
-  if(_leadsBusy.has(id)||_leadsBulkBusy||status===previous){sel.value=previous;return;}
+  if(_leadsBusy.has(id)||status===previous){sel.value=previous;return;}
   _leadsBusy.add(id);
   sel.disabled=true;
   try{
@@ -3559,46 +3661,8 @@ async function updateLeadStatus(id,status,sel){
     if(document.getElementById('leadsTableWrap'))renderLeads();
   }
 }
-async function deleteLead(id){
-  const lead=_leads.find(l=>Number(l.id)===id);
-  if(!lead||_leadsBusy.has(id)||_leadsBulkBusy)return;
-  if(!confirm('Delete this lead? This cannot be undone.'))return;
-  _leadsBusy.add(id);
-  renderLeads();
-  try{
-    await leadsApiCall('DELETE','/'+encodeURIComponent(id));
-    _leads=_leads.filter(l=>Number(l.id)!==id);
-    showToast('Lead deleted','success');
-  }catch(e){
-    showToast('Could not delete lead: '+e.message,'error');
-  }finally{
-    _leadsBusy.delete(id);
-    renderLeads();
-  }
-}
-async function clearLeads(){
-  if(_leadsBulkBusy||_leadsBusy.size)return;
-  if(_leadsState!=='loaded'||!_leads.length)return;
-  if(!confirm('Clear all leads? This cannot be undone.'))return;
-  _leadsBulkBusy=true;
-  renderLeads();
-  const ids=_leads.map(l=>Number(l.id));
-  let failed=0,expired=false;
-  for(const id of ids){
-    try{
-      await leadsApiCall('DELETE','/'+encodeURIComponent(id));
-      _leads=_leads.filter(l=>Number(l.id)!==id);
-    }catch(e){
-      failed++;
-      if(/Session expired/.test(e.message)){expired=true;break;}
-    }
-  }
-  _leadsBulkBusy=false;
-  if(expired)return;
-  if(failed)showToast(failed+' lead(s) could not be deleted','error');
-  else showToast('All leads cleared','success');
-  await loadLeads();
-}
+/* Leads are a permanent record: there is deliberately no delete, single or
+   bulk, in this admin. Work a lead by moving it through the statuses instead. */
 </script>
 
 <!-- ═══ EDIT TRIP OVERLAY ═══ -->

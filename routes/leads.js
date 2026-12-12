@@ -6,6 +6,9 @@ const express = require('express');
 const db = require('../db/db');
 
 const { requireAdmin, publicWriteLimiter } = require('../lib/auth');
+// Shared with the Leads table in public/admin.html so the exported file and
+// the on-screen list can never disagree about which leads a filter selects.
+const { leadMatchesFilters, leadFiltersActive, leadInstant } = require('../public/lead-filters');
 
 const router = express.Router();
 
@@ -46,6 +49,85 @@ router.get('/count/new', requireAdmin, async (req, res) => {
     res.json({ count: parseInt(count) });
   } catch (err) {
     sendServerError(res, 'count new leads', err);
+  }
+});
+
+// ── GET /api/leads/export.csv — filtered export ───────────────
+// CSV rather than .xlsx: Excel opens it natively and it needs no dependency.
+const CSV_COLUMNS = [
+  ['Date', l => istTimestamp(l.created_at || l.date)],
+  ['Name', l => l.name],
+  ['Phone', l => l.phone],
+  ['Email', l => l.email],
+  ['Trip', l => l.trip],
+  ['Itinerary ID', l => l.instanceId],
+  ['Status', l => l.status],
+  ['Message', l => l.message],
+];
+
+// 'YYYY-MM-DD HH:MM' in India time — a form Excel parses and sorts as a date.
+function istTimestamp(value) {
+  // Same normalisation as the filters: a SQLite timestamp carries no zone
+  // marker and would otherwise be read as local time.
+  const parsed = leadInstant(value);
+  if (isNaN(parsed.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false
+  }).formatToParts(parsed);
+  const part = type => parts.find(p => p.type === type).value;
+  return `${part('year')}-${part('month')}-${part('day')} ${part('hour')}:${part('minute')}`;
+}
+
+// Excel treats a cell opening with = + - @ (or tab/CR) as a formula. Lead name
+// and message come from a public form, so a submission could otherwise plant
+// one that runs when an admin opens the download. Prefix to neutralise, then
+// quote so commas, quotes and newlines inside a message survive intact.
+function csvCell(value) {
+  let text = value == null ? '' : String(value);
+  if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+router.get('/export.csv', requireAdmin, async (req, res) => {
+  try {
+    const query = req.query || {};
+    const text = key => (typeof query[key] === 'string' ? query[key].trim() : '');
+    const day = key => (/^\d{4}-\d{2}-\d{2}$/.test(text(key)) ? text(key) : '');
+
+    const filters = {
+      trip: text('trip').slice(0, LIMITS.trip),
+      status: LEAD_STATUSES.includes(text('status')) ? text('status') : '',
+      from: day('from'),
+      to: day('to'),
+    };
+
+    // Narrow in SQL on the indexed, exact-match columns, then let the shared
+    // predicate decide: it re-checks every filter, so this is only a cheaper
+    // starting set and never a second opinion on what matches.
+    let selection = db('leads').orderBy('created_at', 'desc');
+    if (filters.trip) selection = selection.where({ trip: filters.trip });
+    if (filters.status) selection = selection.where({ status: filters.status });
+
+    const leads = (await selection).filter(lead => leadMatchesFilters(lead, filters));
+
+    const rows = [CSV_COLUMNS.map(([heading]) => csvCell(heading)).join(',')];
+    for (const lead of leads) {
+      rows.push(CSV_COLUMNS.map(([, read]) => csvCell(read(lead))).join(','));
+    }
+
+    // The BOM is what makes Excel read this as UTF-8; without it the rupee
+    // sign and the en-dashes in trip titles arrive as mojibake.
+    const csv = '\uFEFF' + rows.join('\r\n') + '\r\n';
+    const stamp = istTimestamp(new Date()).slice(0, 10);
+    const name = `viaara-leads${leadFiltersActive(filters) ? '-filtered' : ''}-${stamp}.csv`;
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
+    res.setHeader('X-Lead-Count', String(leads.length));
+    res.send(csv);
+  } catch (err) {
+    sendServerError(res, 'export leads', err);
   }
 });
 
@@ -120,13 +202,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
 });
 
 // ── DELETE /api/leads/:id ─────────────────────────────────────
-router.delete('/:id', requireAdmin, async (req, res) => {
-  try {
-    await db('leads').where({ id: req.params.id }).delete();
-    res.json({ ok: true });
-  } catch (err) {
-    sendServerError(res, 'delete lead', err);
-  }
-});
+// Leads are a permanent record. There is deliberately no delete endpoint:
+// an enquiry is worked by moving it through the statuses, never removed.
 
 module.exports = router;
