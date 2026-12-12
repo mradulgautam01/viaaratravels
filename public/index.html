@@ -736,8 +736,12 @@
     }
 
     .trip-batch-list {
-      display: flex;
-      flex-wrap: wrap;
+      /* A fixed two-column grid rather than wrapping flex: chip widths vary
+         with the weekday, so flex wrapped two per row on one card and three on
+         the next. The grid keeps every card's batch block identical. Paired
+         with the six-chip cap in the card markup, that is a tidy 2 x 3. */
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
@@ -749,6 +753,8 @@
       padding: 5px 12px;
       font-size: .82rem;
       font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
     }
 
     /* View Trip */
@@ -1596,6 +1602,9 @@ document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); }
 // Must match SPECIALS_LIMIT in routes/trips.js and admin.html's picker.
 const SPECIALS_LIMIT = 6;
 
+// Upcoming batches shown on a trip card: two columns by three rows.
+const CARD_BATCH_LIMIT = 6;
+
 function renderSpecials(){
   const grid = document.getElementById('specialsGrid');
   const section = document.getElementById('trips');
@@ -1667,7 +1676,12 @@ function renderSpecials(){
       ? t.destinations.join(' · ')
       : (t.subLocation || t.location || '');
     const cleanDestinations = destinations.replace(/\u00c2\u00b7/g, '·');
+    // Cards show at most CARD_BATCH_LIMIT upcoming batches so they stay the
+    // same height and the chips form an even 2 x 3 block. Dates arrive from
+    // /api/trips/public already filtered to today onwards and sorted, so these
+    // are the soonest ones; the trip modal still lists every date.
     const datesHtml = (Array.isArray(t.dates) ? t.dates : [])
+      .slice(0, CARD_BATCH_LIMIT)
       .map((d, index) => `<span class="trip-batch-chip${index === 0 ? ' trip-batch-chip-next' : ''}">${escapeTripText(d)}</span>`)
       .join('');
     const tripId = escapeTripText(JSON.stringify(String(t.id == null ? '' : t.id)));
