@@ -3,7 +3,10 @@
 **Document date:** 22 November 2026
 **Repository:** `https://github.com/mradulgautam01/viaaratravels`
 **Production URL:** <https://viaaratravels.com>
-**Production branch:** `reliability-hardening`
+**Production branch:** `reliability-hardening` — **superseded.** The production
+host was found on `release/homepage-database-reviews` on 12 December 2026 and is
+now on `main`. The deployment procedure in section 8 no longer applies either:
+`./deploy.sh` aborts on every run. See `VIAARA_RELEASE_2026-12-12.md`.
 
 ---
 
